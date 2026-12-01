@@ -1,4 +1,4 @@
-"""Work-line split (owner\x2010-26/10-27): the old 工作线 became Arbitros 线 (role `work`) and Beacon Listener 线 (role `uvox`).
+"""Work-line split: the old 工作线 became Arbitros 线 (role `work`) and Beacon Listener 线 (role `uvox`).
 Shared by tick.py, kpi.py and review_stats.py (stdlib only, so none of them has to import another to read the old ledger).
 
 runs.jsonl is never rewritten. Rows written before the split carry section "工作线"; `fold` gives such a row the line it
@@ -9,12 +9,12 @@ from __future__ import annotations
 LEGACY_SECTION = "工作线"
 ARBITROS, LISTENER, ORG = "Arbitros 线", "Beacon Listener 线", "组织线"
 # projects that left the old work line -> the role that owns them now (everything else of the old line stays with `work`)
-MOVED = {"uvox": "uvox", "beaconlistener": "uvox", "fieldlistener": "uvox", "kiki": "uvox", "umzy": "uvox", "input": "coordinator"}  # umzy: owner\x2011-07 moved it to the Beacon Listener line
+MOVED = {"uvox": "uvox", "beaconlistener": "uvox", "fieldobserver": "uvox", "kora": "uvox", "umzy": "uvox", "input": "coordinator"}  # umzy: moved it to the Beacon Listener line
 SECTION_OF_ROLE = {"work": ARBITROS, "uvox": LISTENER, "coordinator": ORG}
 # item-text prefixes of those projects (the same ones tick.PROJECTS routes by); used for rows that carry no project
-MOVED_PREFIXES = (("Uvox", "uvox"), ("Beacon Listener", "beaconlistener"), ("Field Observer", "fieldlistener"),
-                  ("车载", "fieldlistener"), ("Kiki", "kiki"), ("Umzy", "umzy"), ("输入台", "input"), ("语音", "input"))
-# owner\x2010-26 "照建议": the old 36% became 24 + 12; ledger cost that names no project is shared in that ratio
+MOVED_PREFIXES = (("Uvox", "uvox"), ("Beacon Listener", "beaconlistener"), ("Field Observer", "fieldobserver"),
+                  ("观测", "fieldobserver"), ("Kora", "kora"), ("Umzy", "umzy"), ("输入台", "input"), ("语音", "input"))
+# owner (source omitted): the old 36% became 24 + 12; ledger cost that names no project is shared in that ratio
 LEGACY_SHARE = {ARBITROS: 24.0, LISTENER: 12.0}
 EXECUTOR_SIDE = ("executor", "lessons", "compact", "terminal")  # ledger kinds a project's own session writes
 

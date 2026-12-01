@@ -192,7 +192,7 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(listed, by_id[revision_id]["verification"]["current"])
             return listed
 
-        # draft, then a different-text rewrite: the verbatim check stays (owner 10/1 00:13)
+        # draft, then a different-text rewrite: the verbatim check stays
         draft = self.store.append_revision(sid, "correction", "明天下午四点开会吧", fix["id"], data={"correction_type": "draft"})
         self.assertFalse(check_is_current(fix["id"]))  # drafts alone: unconfirmed edits pending
         rewrite =self.store.append_revision(sid, "correction", "下午四点开会", draft["id"], data={"correction_type": "user_rewrite"})

@@ -15,14 +15,14 @@ import backlog_io
 # ---- CONFIG ----
 CONFIG = {
     "sections": {
-        "Arbitros 线": ("FOS", "Arbitros 官网"),
-        "Beacon Listener 线": ("Uvox", "Beacon Listener 官网", "Field Observer", "Kiki", "Umzy"),
-        "生活线": ("项目七", "驾校模拟器", "Thinking Engines"),
+        "Arbitros 线": ("VOS", "Arbitros 官网"),
+        "Beacon Listener 线": ("Uvox", "Beacon Listener 官网", "Field Observer", "Kora", "Umzy"),
+        "生活线": ("项目七", "项目八", "Thinking Engines"),
     },
-    "owner": "owner\x2011-02 15:5x",
-    "source": "终端「暂停名单我同意你的建议」，records\x2f2026-11-02-owner-terminal-pause-list-restyle-a.json",
+    "owner": "owner (source omitted)",
+    "source": "the owner approved this configuration",
 }
-# Writing/poetry continues: records\x2f2026-11-02-owner-terminal-poetry-not-paused.json.
+# Writing/poetry continues: records/<file>.json
 # ----------------
 
 PAUSE_END = "；不派、不补行、不催，等 owner 说恢复时改回 todo"

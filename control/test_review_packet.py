@@ -530,7 +530,7 @@ class ExplicitPacket(unittest.TestCase):
 
 
 class NoConsoleWindow(unittest.TestCase):
-    """owner\x2011-01: the lane process has no console, so every child without CREATE_NO_WINDOW opened a terminal tab."""
+    """The lane process has no console, so every child without CREATE_NO_WINDOW opened a terminal tab."""
 
     def test_every_subprocess_call_in_review_packet_hides_its_window(self):
         import ast

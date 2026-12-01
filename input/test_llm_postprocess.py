@@ -180,7 +180,7 @@ class BackendTests(Base):
         self.assertEqual(sent["model"], "fake")
 
     def test_long_transcript_goes_in_pieces_and_nothing_is_lost(self):
-        # owner\x2011-02: a 4030-char transcript came back cut at max_tokens and the end was silently dropped
+        # a 4030-char transcript came back cut at max_tokens and the end was silently dropped
         self.settings()
         self.endpoint.mode = "echo"
         long = "".join(f"第{i}句话说的是一件事情，后面还有一点补充。" for i in range(200))

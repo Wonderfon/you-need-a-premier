@@ -1,4 +1,4 @@
-"""Sustained machine-anomaly watch (owner\x2011-01: the twice-daily snapshot cannot see dwm / a driver service spinning for days).
+"""Sustained machine-anomaly watch.
 
 The scheduler's supervisor loop calls step() each pass; every SAMPLE_EVERY_S it takes one cheap sample (per-process CPU delta
 between two samples, dwm / System / WmiPrvSE, GPU, free memory, free C:, minutes since the last keyboard/mouse input) and

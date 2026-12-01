@@ -145,7 +145,7 @@ class DotsWatch(unittest.TestCase):
             dots_watch.step(self.backlog, mock.Mock(side_effect=RuntimeError), NOW)  # even a failing log call stays inside
 
     def test_refused(self):
-        bad = {"Kiki：查资料": "Kiki", "组织：看 incore/records/x.json 并总结": "records/", "组织：读 .env 里的配置": ".env",
+        bad = {"Kora：查资料": "Kora", "组织：看 incore/records/x.json 并总结": "records/", "组织：读 .env 里的配置": ".env",
                "组织：整理 discord\\data 里的附件": "discord", "组织：核对 API key 的用量": "key", "组织：查 token 价格": "token",
                "组织：读 02_secrets 文件": "02_secrets", "组织：调研完直接购买": "购买", "组织：把结果发邮件给他": "发邮件",
                "组织：改完部署到生产环境": "部署", "组织：联系作者问一下": "联系"}

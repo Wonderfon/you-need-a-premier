@@ -38,7 +38,7 @@ PAUSE_FILE = DATA / "tick.PAUSE"
 LOCK_FILE = DATA / "tick.lock"
 OWNER_LOCK = DATA / "owner.lock"
 ASK_LOCK = DATA / "ask.lock"
-ASK_STATE = DATA / "ask-state.json"  # `等总理` row -> {tries, at}: owner\x2010-05, a deputy's question gets a prompt coordinator run
+ASK_STATE = DATA / "ask-state.json"  # `等总理` row -> {tries, at}: a deputy's question gets a prompt coordinator run
 ASK_NOTICE_STATE = DATA / "ask-notices.json"
 SUPERVISOR_STATE = DATA / "supervisor-state.json"
 ASK_NOTICE_COLLISION_S = 120
@@ -61,8 +61,8 @@ def read_rules() -> str:
 
 
 WINDOW_SECONDS = 18000
-BASELINE_MAX = 90.0  # owner\x2010-05: pacing line ends at 90% (was 80%); he cuts in whenever he needs and the lanes then wait
-HARD_CEILING = 95.0  # owner\x2010-05: hard stop at 95% (was 90%)
+BASELINE_MAX = 90.0  # pacing line ends at 90% (was 80%); he cuts in whenever he needs and the lanes then wait
+HARD_CEILING = 95.0  # hard stop at 95% (was 90%)
 PACING_SLACK = 2.0
 LAUNCH_RESERVE = 8.0  # points of the five-hour window one more unit may use; a launch needs u + this * (running + 1) <= HARD_CEILING
 WATCH_EVERY_S = 15  # a run's stream is read this often for rate_limit_events (usage.jsonl, the ceiling stop)
@@ -96,47 +96,47 @@ OUTPUT_TOKENS_PER_CHAR = {"opus": (0.653, 0.215), "sonnet": (0.392, 0.299), "hai
 UTIL_SCALE = 100.0  # the stream reports utilization as a fraction (0.35 = 35 %)
 SUPERVISE_MAX_S = 5.5 * 3600  # below the task's PT6H limit
 LOOP_S = 30
-SAMPLE_EVERY_S = 600  # owner\x2010-02: half as often (was 300); the dashboard calls a sample stale after 15 min
+SAMPLE_EVERY_S = 600  # half as often (was 300); the dashboard calls a sample stale after 15 min
 AUX_EVERY_S = 300  # report / owner lane spawns at most this often
 MAX_PARALLEL = 3  # live units in total (deputy runs + executors); was 2 lanes
 SPAWN_GRACE_S = 90  # a lane spawned this recently counts as live before its lock file exists
 PLAN_COOLDOWN_S = 2 * 3600
 FAIL_BACKOFF_S = 20 * 60  # a lane whose last run failed waits this long before it is chosen again
 SAMPLE_RETRY_S = 60  # after a failed usage sample
-REUSE_S = 60  # an observation this fresh (a lane's, a run's stream) is used instead of a new haiku call (owner\x2010-02)
-COORDINATE_EVERY_S = 8 * 3600  # owner\x2010-01: a fixed global review every 8 h
+REUSE_S = 60  # an observation this fresh (a lane's, a run's stream) is used instead of a new haiku call
+COORDINATE_EVERY_S = 8 * 3600  # a fixed global review every 8 h
 COST_FLOOR = 1.0
 CACHE_HOT_S = 55 * 60  # the prompt cache lives an hour: a deputy session whose last run ended less ago is still warm
-COMPACT_TOKENS = 200_000  # a deputy session above this after a run is /compact-ed in place (owner\x2010-02: 20% of the 1M window; was 500k, before 10-01 100k)
-COORDINATOR_COMPACT_TOKENS = 300_000  # same for the coordinator's session (owner\x2010-01: 50%; the 10-02 change named the deputies only; owner\x2010-25: 30%, records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json)
-EXECUTOR_COMPACT_TOKENS = 250_000  # same for executor sessions (owner\x2010-01: 25% of the 1M window)
+COMPACT_TOKENS = 200_000  # a deputy session above this after a run is /compact-ed in place
+COORDINATOR_COMPACT_TOKENS = 300_000  # same for the coordinator's session
+EXECUTOR_COMPACT_TOKENS = 250_000  # same for executor sessions
 CONTEXT_WINDOW = 1_000_000  # the models' window; CLAUDE_AUTOCOMPACT_PCT_OVERRIDE is a percentage of it (measured 10-02)
-EXECUTOR_EFFORTS = ["medium"]  # alternates per lane (one entry: always medium; owner\x2010-25, records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json)
-OPUS_TAG = "〔执行者：Opus〕"  # a task line carrying this runs its executor on Opus (owner\x2010-02: visual-heavy work only)
-HAIKU_TAG = "〔执行者：Haiku〕"  # owner\x2010-09 pilot: small numbered patches with tests, read-only inventories; reworks go back to Sonnet
-# owner\x2010-04: while Claude usage holds launches back, Codex runs executor todos (not Opus-tagged ones), one at a time;
-# 10-07: up to CODEX_SLOTS at a time; 10-07 (terminal): after the FOS video one slot stays open next to Claude
-# owner\x2010-25: 3 and 3 to use up the Codex weekly quota before the resets expire (records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json)
-# owner\x2011-01 terminal: 20 everywhere, use the week up fast and press a reset (records\x2f2026-11-01-owner-terminal-codex-slots-20-now.json)
-# owner\x2011-04 terminal: slow down, 20 -> 10 (records\x2f2026-11-04-owner-terminal-codex-slots-10-no-plan.json)
+EXECUTOR_EFFORTS = ["medium"]  # alternates per lane (one entry: always medium; records/<file>.json)
+OPUS_TAG = "〔执行者：Opus〕"  # a task line carrying this runs its executor on Opus
+HAIKU_TAG = "〔执行者：Haiku〕"  # pilot: small numbered patches with tests, read-only inventories; reworks go back to Sonnet
+# while Claude usage holds launches back, Codex runs executor todos (not Opus-tagged ones), one at a time;
+# up to CODEX_SLOTS at a time; one slot stays open next to Claude
+# 3 and 3 to use up the Codex weekly quota before the resets expire (records/<file>.json)
+# 20 everywhere, use the week up fast and press a reset (records/<file>.json)
+# slow down, 20 -> 10 (records/<file>.json)
 CODEX_SLOTS = 10
 CODEX_PARALLEL_SLOTS = 10  # Codex runs this many at a time while Claude is not held back; CODEX_SLOTS while it is
-CODEX_BURN_SLOTS = 10  # 10-26: both of the above while the weekly reading is 10+ points behind the burn line (codex_burn.py)
+CODEX_BURN_SLOTS = 10  # both of the above while the weekly reading is 10+ points behind the burn line (codex_burn.py)
 CODEX_LOCKS = max(CODEX_SLOTS, CODEX_BURN_SLOTS)  # codex_lock files in use
-# owner\x2011-01 terminal 「改，直接上线」: Codex has no row it can take -> one deputy plan run (codex_plan_lane) that writes rows for
-# it; the pacing line does not hold it back, the hard ceiling and the reserve do (records\x2f2026-11-01-owner-terminal-codex-plan-direct.json)
+# owner (source omitted): Codex has no row it can take -> one deputy plan run (codex_plan_lane) that writes rows for
+# it; the pacing line does not hold it back, the hard ceiling and the reserve do (records/<file>.json)
 CODEX_PLAN_EVERY_S = 600  # at most one such spawn this often; each line also waits PLAN_COOLDOWN_S after its last plan run
-CODEX_PLAN_ON = False  # owner\x2011-04 terminal: stop these plan runs (records\x2f2026-11-04-owner-terminal-codex-slots-10-no-plan.json)
+CODEX_PLAN_ON = False  # stop these plan runs (records/<file>.json)
 CODEX = ["wsl.exe", "-e", ic.V["wsl_home"] + "/.local/bin/codex"]  # codex-cli 0.157.0 in WSL, logged in there
 # (model, efforts tried in order, runs per local day, clear small tasks only), tried in this order for each todo
-CODEX_TIERS = (("gpt-6-luna", ("max", "xhigh"), 40, True),  # owner\x2010-05: a weak executor, for clear small tasks only; owner\x2010-25: 40 a day (was 20)
-               ("gpt-6.1-sol", ("xhigh", "high"), 200, False))  # owner\x2010-05: trial executor (6-sol: too weak); 10-07: 50 a day; owner\x2010-25: 120, then 200 and xhigh first to use the weekly quota before the 10-29 reset expires (records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json)
+CODEX_TIERS = (("gpt-6-luna", ("max", "xhigh"), 40, True),  # a weak executor, for clear small tasks only; 40 a day (was 20)
+               ("gpt-6.1-sol", ("xhigh", "high"), 200, False))  # trial executor (6-sol: too weak); 50 a day, then 120, then 200 and xhigh first to use the weekly quota before a reset expires (records/<file>.json)
 CODEX_HOLD_H = 24  # a line whose Codex run was sent back (rework/blocked) within this many hours is left to Claude
 CLAUDE_TAG = "〔执行者：Claude〕"  # a task line Codex's sandbox cannot do (Windows env keys/venvs, SEC fetches): Codex skips it
-# a task line that needs the GPU: Codex runs it without its sandbox, which blocks the GPU (owner\x2011-01 「可以给 Codex 关掉沙箱、放开显卡」,
-# records\x2f2026-11-01-owner-terminal-codex-sandbox-off-gpu.json; probe: audits/2026-11-01-codex-gpu-probe-coordinator.md)
+# a task line that needs the GPU: Codex runs it without its sandbox, which blocks the GPU (owner (source omitted),
+# records/<file>.json; probe: audits/2026-11-01-codex-gpu-probe-coordinator.md)
 GPU_TAG = "〔显卡〕"
-# what counts as a clear small task; a line saying 不用 ponytail or 从零 never does (owner\x2010-06: 只读 dropped, it shows up
+# what counts as a clear small task; a line saying 不用 ponytail or 从零 never does (只读 dropped, it shows up
 # in side notes like 两处都只读, and sol takes read-only research anyway)
 CODEX_SMALL = re.compile(r"^(?!.*(?:不用 ?ponytail|从零))(?:[^（]*小修|.*(?:ponytail|修补类|每日情报扫描))", re.S)  # 小修 counts in the title only (before the first （)
 CODEX_WRITABLE = (WORKSPACE / "incore" / "audits", Path(ic.V["wt_root"]))  # besides the project dir (sandbox)
@@ -158,50 +158,50 @@ SESSIONS_DIR = Path(ic.V["sessions_dir"])  # claude transcripts
 CLAUDE_PROJECTS = Path(ic.V["claude_projects"])  # transcripts live under the slug of the cwd a session runs in
 PROJECTS = {  # executor project: (cwd, item prefixes). A todo whose text (after a leading "（返工）") starts with a
               # prefix goes to that project's resident executor; anything else to the line's "general" one at WORKSPACE
-    "uvox": (WORKSPACE / "ClaudeMigration" / "project files" / "Uvox", ("Uvox",)),
-    "umba": (WORKSPACE / "ClaudeMigration" / "project files" / "Umba", ("Umba",)),
+    "uvox": (WORKSPACE / "OrgMigration" / "project files" / "Uvox", ("Uvox",)),
+    "umba": (WORKSPACE / "OrgMigration" / "project files" / "Umba", ("Umba",)),
     "input": (WORKSPACE / "incore" / "input", ("输入台", "语音")),
     "quant": (WORKSPACE / "projects" / "quant-calibration", ("量化",)),
     "incore": (WORKSPACE / "incore", ("组织：",)),
-    # owner\x2010-01: every project gets its own session, in the folder he gave (ClaudeMigration/project files) when
+    # every project gets its own session, in the folder he gave (OrgMigration/project files) when
     # there is one; all of them run, priority only decides who gets feedback and resources first
-    "jianzhixin": (WORKSPACE / "ClaudeMigration" / "project files" / "Blade_Heart_Battle_Demo", ("项目七",)),
-    "writing": (WORKSPACE / "ClaudeMigration" / "project files" / "style_rewriter",
+    "jianzhixin": (WORKSPACE / "OrgMigration" / "project files" / "Blade_Heart_Battle_Demo", ("项目七",)),
+    "writing": (WORKSPACE / "OrgMigration" / "project files" / "style_rewriter",
                 ("写作模型", "写作", "自媒体")),
-    "delta": (WORKSPACE / "ClaudeMigration" / "project files" / "Delta", ("Delta",)),
-    "thinking": (WORKSPACE / "ClaudeMigration" / "project files" / "Thinking Engines", ("Thinking Engines",)),
-    "fieldlistener": (WORKSPACE / "ClaudeMigration" / "project files" / "多模态-车载模型", ("Field Observer", "车载")),
-    "handover": (WORKSPACE / "ClaudeMigration" / "project files" / "technical-asset-handover",
-                 ("technical-asset-handover", "技术资产交接")),
-    "umzy": (WORKSPACE / "ClaudeMigration" / "project files" / "Umzy-main", ("Umzy",)),
-    # owner\x2010-01: the three sign-language folders are one project; the agent starts in the only one with code
-    "signlang": (WORKSPACE / "ClaudeMigration" / "project files" / "Sign-speak-streamlit-demo",
-                 ("手语", "Sign-speak", "Uchu-Deaf")),
-    # no folder from the owner: new project, a thesis repo that lives on his other laptop, and two activity lines
-    "driving": (WORKSPACE / "projects" / "driving-course-sim", ("驾校模拟器",)),
-    "kiki": (WORKSPACE / "projects" / "kiki-research", ("Kiki",)),
+    "delta": (WORKSPACE / "OrgMigration" / "project files" / "Delta", ("Delta",)),
+    "thinking": (WORKSPACE / "OrgMigration" / "project files" / "Thinking Engines", ("Thinking Engines",)),
+    "fieldobserver": (WORKSPACE / "OrgMigration" / "project files" / "Field-Observer", ("Field Observer", "观测")),
+    "ten": (WORKSPACE / "OrgMigration" / "project files" / "project-ten",
+                 ("project-ten", "项目十")),
+    "umzy": (WORKSPACE / "OrgMigration" / "project files" / "Umzy-main", ("Umzy",)),
+    # the three folders are one project; the agent starts in the only one with code
+    "nine": (WORKSPACE / "OrgMigration" / "project files" / "Nine-streamlit-demo",
+                 ("项目九", "Nine-app", "Nine-notes")),
+    # no folder from the owner: new project, a repo that lives on another machine, and two activity lines
+    "eight": (WORKSPACE / "projects" / "eight-sim", ("项目八",)),
+    "kora": (WORKSPACE / "projects" / "kora-research", ("Kora",)),
     "thesis": (WORKSPACE / "projects" / "thesis", ("论文",)),
     "intel": (WORKSPACE / "projects" / "intel", ("情报", "每日情报扫描", "每周简报", "动态招聘页", "机会识别")),
-    "jobs": (WORKSPACE / "projects" / "job-search", ("求职", "追踪表", "博后")),
-    # owner\x2010-02: company website, clone of github.com/ARBITROS-AI-COMPANY/arbitrosai.com-website (work line)
+    "jobs": (WORKSPACE / "projects" / "job-search", ("求职", "追踪表", "投递")),
+    # company website, clone of github.com/ARBITROS-AI-COMPANY/arbitrosai.com-website (work line)
     "website": (WORKSPACE / "projects" / "arbitrosai-website", ("官网",)),
-    # owner\x2010-02: Beacon Listener LLC website, clone of github.com/BeaconListener/BeaconListenerLLC (private; work line)
+    # Beacon Listener LLC website, clone of github.com/BeaconListener/BeaconListenerLLC (private; work line)
     "beaconlistener": (WORKSPACE / "projects" / "beaconlistener-website", ("Beacon Listener",)),
-    # owner\x2010-07: FOS, Arbitros's simulation environment, from his Drive fos.zip as is (work line sprint)
-    "fos": (WORKSPACE / "projects" / "fos", ("FOS",)),
-    # owner\x2010-01 "all projects run": FactoryAlign paper/experiments folder (work line)
-    "factoryalign": (WORKSPACE / "projects" / "factoryalign", ("FactoryAlign",)),
+    # VOS, Arbitros's simulation environment (work line sprint)
+    "vos": (WORKSPACE / "projects" / "vos", ("VOS",)),
+    # owner (source omitted): GearShift paper/experiments folder (work line)
+    "gearshift": (WORKSPACE / "projects" / "gearshift", ("GearShift",)),
 }
 if ic.get("projects") is not None:  # a Premier instance lists its own projects; the literal above is this machine's (Premier public block 5)
     PROJECTS = {"incore": PROJECTS["incore"], **{key: (WORKSPACE / spec["cwd"], tuple(spec["prefixes"])) for key, spec in ic.get("projects").items()}}
 EXECUTOR_ADD_DIRS = (WORKSPACE / "incore", Path(ic.V["wt_root"]))  # results (audits) and worktrees
-PROJECT_ADD_DIRS = {"signlang": (WORKSPACE / "ClaudeMigration" / "project files" / "Sign-speak demo",
-                                 WORKSPACE / "ClaudeMigration" / "project files" / "Uchu-Deaf"),
+PROJECT_ADD_DIRS = {"nine": (WORKSPACE / "OrgMigration" / "project files" / "Nine demo",
+                                 WORKSPACE / "OrgMigration" / "project files" / "Nine-notes"),
                     "writing": (WORKSPACE / "projects" / "self-media-lab",)}  # a project's other folders
 EXECUTORS_PER_LINE = 2
-STARVE_H = 48  # a non-sprint project with todos whose last executor run is older goes ahead of the sprint project (owner\x2010-04: the second slot goes to the others)
-CROSS_STARVE_H = 6  # owner\x2010-17: overnight quant dominated; see records\x2f2026-10-17-owner-discord-overnight-quant.json
-SPRINT_FIRST_H = 4  # owner\x2011-03 (records\x2f2026-11-03-owner-terminal-abcd-deploy-now.json): a line's sprint-project row that has stood as todo/review this long goes before every score and CROSS_STARVE_H
+STARVE_H = 48  # a non-sprint project with todos whose last executor run is older goes ahead of the sprint project
+CROSS_STARVE_H = 6  # overnight quant dominated; see records/<file>.json
+SPRINT_FIRST_H = 4  # (records/<file>.json): a line's sprint-project row that has stood as todo/review this long goes before every score and CROSS_STARVE_H
 REVIEW_STARVE_H = 24 # a non-sprint [review] row whose project's last executor run ended longer ago is reviewed before the sprint's
 RETIRE_AFTER_REWORKS = 2
 LESSONS_DIR = WORKSPACE / "incore" / "projects" / "lessons"
@@ -220,17 +220,17 @@ DETACHED_PROCESS, CREATE_BREAKAWAY_FROM_JOB = 0x00000008, 0x01000000
 
 MODELS = {"executor": "sonnet", "review": "opus", "plan": "opus", "coordinate": "opus", "owner": "opus",
           "report": "opus", "ask": "opus", "lessons": "sonnet", "meeting": "opus"}
-SONNET_DEPUTIES = ("intelligence",)  # owner\x2010-02: only the coordinator and the work and quant deputies stay on Opus;
-# owner\x2010-27 terminal: life back on Opus (records\x2f2026-10-27-owner-terminal-life-deputy-opus.json)
-# owner\x2010-04: the work deputy thinks at medium (still Opus); owner\x2010-25: life, intelligence, coordinator at high, quant
-# keeps EFFORTS' xhigh (records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json)
-# owner\x2010-26/10-27 (records\x2f2026-10-26-owner-discord-split-ok-postprocess-prompt.json): the work line split into Arbitros 线
+SONNET_DEPUTIES = ("intelligence",)  # only the coordinator and the work and quant deputies stay on Opus;
+# life back on Opus (records/<file>.json)
+# the work deputy thinks at medium (still Opus); life, intelligence, coordinator at high, quant
+# keeps EFFORTS' xhigh (records/<file>.json)
+# /10-27 (records/<file>.json): the work line split into Arbitros 线
 # (role `work`, key kept for its locks, terminal command and `role:work` trailers) and Beacon Listener 线 (role `uvox`, forked from
 # the work deputy's session once; the owner calls it the Beacon Listener line); `uvox` thinks at the work deputy's medium
-# owner\x2011-06 Discord: life to xhigh (records\x2f2026-11-06-owner-discord-life-effort-xhigh.json)
+# life to xhigh (records/<file>.json)
 DEPUTY_EFFORTS = {"work": "medium", "uvox": "medium", "life": "xhigh", "intelligence": "high", "coordinator": "high"}
 LINE_SECTIONS = {role: ic.get("lines").get(role) or f"（无此线：{role}）" for role in ic.ROLE_KEYS}  # role -> its backlog section, one to one (instance.json `lines`; a role without a line gets a title no backlog has)
-LEGACY_SECTIONS = {"工作线": "work"}  # (line_map.LEGACY_SECTION) a backlog not yet converted by line_split.py keeps dispatching under the old title
+LEGACY_SECTIONS = {"工作线": "work"}  # (line_map.LEGACY_SECTION) a backlog not yet converted by lane_split.py keeps dispatching under the old title
 SECTION_ROLES = {**{s: r for r, s in LINE_SECTIONS.items()}, **LEGACY_SECTIONS}  # other sections: no resident role, fresh runs
 FORK_ROLES = {"uvox": "work"}  # a role that starts as a one-time fork of another role's session; it never starts blank
 TIMEOUTS = {"executor": 7200, "review": 2700, "plan": 2700, "coordinate": 2700, "owner": 7200, "report": 900,
@@ -266,7 +266,7 @@ PROMPTS = {
     "review": ("你是{name}，验收你这条线的这一项：{item}。打开它引用的结果文件和分支，抽查关键结论（重跑测试），"
                "然后编辑 backlog.md 把这一行改为 done 或 todo（附返工说明），补上可逆、本地、不需要 owner 决定的后续任务；"
                "需要 owner 决定的写成 blocked: 等你决定。有实质进展时按规则在你这条线的 Discord 频道发一条消息；本地 23:00–08:00 不发进度，写进审查文件，由 09:00 日报带出。生产事故、owner 当时主动来问的回复照发。"
-               "新增或返工的 todo 行以项目名开头（Uvox、Umba、输入台、语音、量化、组织：、项目七、驾校模拟器、论文、情报、求职、自媒体），定时器据此派给该项目的执行者。"
+               "新增或返工的 todo 行以项目名开头（Uvox、Umba、输入台、语音、量化、组织：、项目七、项目八、论文、情报、求职、自媒体），定时器据此派给该项目的执行者。"
                "最后一行单独写 VERDICT: pass、VERDICT: rework 或 VERDICT: blocked。"),
     "coordinate": ("你是总理。跨线复盘（每 8 小时一次）：先读 control/data/review-stats.md（脚本算好的各线和各引擎的次数、花费、一次通过率，Codex 每条的审查结论，久未执行的项目，卡住的行；这些数直接引用，不要再手算）和 control/data/kpi.md，再看 backlog.md 各小节和 deputies.json。"
                    "同时读 control/data/project-delivery.md，逐项目核对距上次交付的天数和过审未合分支数；超过 7 天或 5 条的在复盘中逐项标出，"
@@ -281,13 +281,13 @@ PROMPTS = {
              "最近的指令和 incore/audits/ 的最新审计，按 owner 意图为这一条线补 2–4 个可逆、本地、不需要 owner 决定的 todo"
              "（执行受阻时就安排研究、信息搜集、机会识别、流程优化或经验总结），写在该小节末尾，然后结束。"
              "本小节「暂停项目」行里的项目不补行、不从长期池取。"
-             "新增的 todo 行以项目名开头（Uvox、Umba、输入台、语音、量化、组织：、项目七、驾校模拟器、论文、情报、求职、自媒体），定时器据此派给该项目的执行者。"
+             "新增的 todo 行以项目名开头（Uvox、Umba、输入台、语音、量化、组织：、项目七、项目八、论文、情报、求职、自媒体），定时器据此派给该项目的执行者。"
              "冲刺项目的行要加〔执行者：Claude〕标签时，行里写一句为什么非 Claude 不可，写不出来就不标。"
              "Codex 周额度到闸门期间（CODEX_WEEKLY_MAX），只读调研、批量生成、批量标注、离线数据核对、能在 dotz 自己环境里跑的测试，"
-             "一律写成行末标〔执行者：dotz〕的 todo，一次可以排多行（owner\x2011-05 终端「更充分地利用 Dotz……缓解额度的瓶颈」）；"
-             "行里不要出现 records/、input/data/、discord/data/、review-audio/、凭据、生产、花钱、对外联系字样，Kiki 的行不派。"),
-    "codex_plan": ("你是{name}。Codex 现在没有能领的行（owner\x2011-01 终端：Codex 并行位提到 20，要在 reset 前把 Codex 周额度猛用掉，"
-                   "records\x2f2026-11-01-owner-terminal-codex-slots-20-now.json）。读 incore/projects/backlog.md 的「{section}」、"
+             "一律写成行末标〔执行者：dotz〕的 todo，一次可以排多行；"
+             "行里不要出现 records/、input/data/、discord/data/、review-audio/、凭据、生产、花钱、对外联系字样，Kora 的行不派。"),
+    "codex_plan": ("你是{name}。Codex 现在没有能领的行（Codex 并行位提到 20，要在 reset 前把 Codex 周额度猛用掉，"
+                   "）。读 incore/projects/backlog.md 的「{section}」、"
                    "本线项目的长期池 incore/projects/pools/、意图卡和最新审计，只改本小节，做两件事然后结束："
                    "本小节「暂停项目」行里的项目不补行、不从长期池取。"
                    "1) 本小节标了〔执行者：Claude〕的 todo，逐行看是否真的需要 Windows 虚拟环境、Windows 用户环境变量里的 key、`claude -p`、"
@@ -299,8 +299,8 @@ PROMPTS = {
                    "要提交的仓库的 Git 元数据须在 Codex 沙箱内可写；不确定就写成只读产出，或注明在 wt 下另起仓库。执行者标签只放在任务行末尾。"
                    "冲刺项目的行要加〔执行者：Claude〕标签时，行里写一句为什么非 Claude 不可，写不出来就不标。"
                    "例外：Codex 周额度到闸门期间（CODEX_WEEKLY_MAX），只读调研、批量生成、批量标注、离线数据核对、能在 dotz 自己环境里跑的测试，"
-                   "一律写成行末标〔执行者：dotz〕的 todo，一次可以排多行（owner\x2011-05 终端「更充分地利用 Dotz……缓解额度的瓶颈」）；"
-                   "行里不要出现 records/、input/data/、discord/data/、review-audio/、凭据、生产、花钱、对外联系字样，Kiki 的行不派。"),
+                   "一律写成行末标〔执行者：dotz〕的 todo，一次可以排多行；"
+                   "行里不要出现 records/、input/data/、discord/data/、review-audio/、凭据、生产、花钱、对外联系字样，Kora 的行不派。"),
     "owner": ("你是{name}（常驻副总理）。owner 刚在 Discord {role} 频道直接给你的指令：{item}。"
               "按规则处理；你的最后一条消息会原样发回该频道（单独一行 `附件：<绝对路径>` 会作为文件发给他，每个 ≤10 MB）。"
               "读的人是 owner 本人，他的注意力最贵：第一眼要看懂，不写给审查员看的标签（VERDICT、返工、回路编号、内部状态词）。"),
@@ -310,36 +310,36 @@ PROMPTS = {
             "1) 你能定的：改成 `- [done {stamp}：总理答 <结论和理由>] <原文>`；需要提问那条线去做的事，在那一小节另写成 todo（以项目名开头，定时器据此派活）。"
             "2) 需要 owner 定的（花钱、对外、实盘下单、改组织，或 owner 写过要他批的）：改成 `- [blocked: 等你决定] <原文>（总理建议：…）`，"
             "写清选项和你的建议；不要写“不答就按默认”，沉默不算同意。owner 明确交给总理批的事不在此列，由你在他定的边界内自己批"
-            "（例如 10-02 的“量化实盘自动下单授权范围”，records\x2f2026-10-02-quant-account-opening-answers.json 的 Q2）；你自己不下任何订单。"
+            "；你自己不下任何订单。"
             "3) 这条已经不成立或重复：改成 `- [done {stamp}：总理答 不再需要，<原因>] <原文>`。"
             "每条答复在 {log} 末尾追加一行（`- {stamp} 答复 <项目名>：<结论>`）。需要 owner 定的按规则合并成一条总理频道 Discord 消息"
             "（每次运行最多一条，写清选项和建议），没有就不发。不做执行工作，不改代码，只改这几行和对应小节的新 todo。"
             "最后一条消息逐条写结论。"),
 }
-REVIEW_AS_TRIAL = ("审查的目的（owner\x2010-04）：代替 owner 试用，判断成果是否符合他定下的意图，能不能交给他直接对外发布或使用，"
+REVIEW_AS_TRIAL = ("审查的目的：代替 owner 试用，判断成果是否符合他定下的意图，能不能交给他直接对外发布或使用，"
                    "哪怕不完美。像他本人那样实际用一遍：打开、运行、点一遍、读一遍。不要逐行挑细节和小 bug；只有挡住使用、偏离意图，"
                    "或碰了“必须遵守”（花钱、安全、数据、在跑的服务）的问题才判 rework，其余小问题写成后续 todo，照样判 pass。")
 SPRINT_REVIEW = ("这一项属于本线的冲刺项目（见本小节开头的“冲刺：”行和它的版本目标）。验收后在同一次运行里接着写这个项目的下一条 "
                  "todo，直到版本目标达成；达成时把能试用的版本（一条命令或网址）和请他看什么，发到你这条线的 Discord 频道请 owner 审，"
                  "并在“冲刺：”行末尾注明“已交付 MM-DD，等 owner 反馈”。换冲刺项目要 owner 批，不要自己改。")
-# owner\x2010-12: every deputy reports twice a day at fixed times (morning = since last night, evening = the daytime + blockers
+# every deputy reports twice a day at fixed times (morning = since last night, evening = the daytime + blockers
 # to clear before bed); one combined email per slot, Discord per deputy channel. The prompts below are (morning, evening).
 REPORT_SLOTS = ("09:00", "21:00")  # machine local time (America/New_York)
 REPORT_ROLES = ("coordinator", "work", "uvox", "quant", "intelligence", "life")  # run order, and section order in the email
 REPORT_WINDOW_MIN = 60  # a report posted this long after its slot is labelled 补发
-# owner\x2011-01 (records\x2f2026-11-01-owner-terminal-codex-reset-pressed-two-cards.json): remaining cards' local expiry times.
+# (records/<file>.json): remaining cards' local expiry times.
 # The dispatch gate stays at CODEX_WEEKLY_MAX (unreadable: it runs, as before), cached for CODEX_PROBE_S.
 # Daily report facts use codex_burn.reset_note's 95%/36 h and final-24 h net-gain rules; owner presses the cards himself.
 CODEX_RESETS, CODEX_WEEKLY_MAX, CODEX_PROBE_S = ("2026-11-30 15:00", "2026-12-01 17:33"), 95.0, 300
 CODEX_PROBE = {"at": -1e9, "used": None, "behind": None}  # last probe: time.time() and the weekly used_percent (None = unreadable)
 REPORT_EMAIL_WAIT_MIN = 90  # the slot's email goes out without the reports still missing this long after the slot
-# life-line pushes (owner\x2010-03 "全按建议", audits/2026-10-03-life-alignment-proposal.md): read-only runs in the life
+# life-line pushes (owner (source omitted), audits/2026-10-03-life-alignment-proposal.md): read-only runs in the life
 # deputy's session, Discord life channel only, never email. Slots share reports.json under "push:<name>".
 LIFE_MORNING = "08:30"
 LIFE_MEALS = {"lunch": "12:00", "dinner": "18:30"}  # meal times; the push goes LIFE_MEAL_LEAD_MIN before
 LIFE_MEAL_LEAD_MIN = 30
 LIFE_NIGHT = "23:00"
-LIFE_PUSHES_ON = ("lunch", "dinner", "night")  # owner\x2010-12: no 08:30 briefing, the 09:00 report covers it (code and prompt kept)
+LIFE_PUSHES_ON = ("lunch", "dinner", "night")  # no 08:30 briefing, the 09:00 report covers it (code and prompt kept)
 PUSH_MAX_CHARS = 300  # a push reply longer than this is not a reminder (10-12 the "send was blocked" explanation went out as one)
 PUSH_LATE_MIN = 30  # a push sent this long after its slot is labelled 补发
 PUSH_EXPIRE_MIN = 90  # ...and not sent at all once this long after its slot (a lunch tip at 15:00 is noise): marked missed
@@ -373,7 +373,7 @@ REPORT_PROMPT = (  # (09:00, 21:00)
       "本线有不止一个项目时，最后单独一行写“明天冲刺：〈项目〉，版本目标：〈给你审的是什么〉”，继续当前冲刺也写，"
       "请他回“批”或改；他批了才改本线的冲刺项目。")
 _INTEL_BODY = (
-    # owner\x2010-16: concise two-part report; actions first, then links tagged for the relevant line
+    # concise two-part report; actions first, then links tagged for the relevant line
     "先读 incore/projects/intel-standard.md（标准和写法）、"
     "incore/projects/intel-decisions.md（决策清单 D1–D8）和 incore/data/intel-pushed.jsonl（已报过的），"
     "再读{span}新增或更新的 incore/audits/ 里的情报文件（每日扫描、周简报、调研）。挂不上任何决策的不写，"
@@ -841,7 +841,7 @@ def launch_block(u: float, base: float, running: int) -> str | None:
 ASK_RE = re.compile(r"^blocked[:：]\s*等总理")
 WEIGHT_RE = re.compile(r"^权重[：:]\s*(\d+(?:\.\d+)?)\s*%")
 PAUSE_RE = re.compile(r"^空闲补行暂停到[：:]\s*([^\s（(]+)")  # section line: no plan before this UTC time, e.g. 2026-10-14T20:30Z（原因）
-SPRINT_RE = re.compile(r"^冲刺[：:]\s*(.+)")  # owner\x2010-04: a line's sprint project is reviewed and dispatched first
+SPRINT_RE = re.compile(r"^冲刺[：:]\s*(.+)")  # a line's sprint project is reviewed and dispatched first
 DEFAULT_WEIGHT = 10.0
 RUN_DAYS = 7
 COST_KINDS = ("review", "plan", "executor", "coordinate", "compact", "lessons")
@@ -1203,7 +1203,7 @@ def choose_lane(text: str, runs: list[dict], now: datetime, busy: set = frozense
         work = next_unit(sec, section, role, runs, now, busy, role not in busy | deputy_busy)
         if work is not None:
             works.append((section, sec, role, work))
-    # owner\x2011-03: a sprint project's row that has stood SPRINT_FIRST_H goes before everything below; a section gets this once per SPRINT_FIRST_H
+    # a sprint project's row that has stood SPRINT_FIRST_H goes before everything below; a section gets this once per SPRINT_FIRST_H
     cands = {w[3]: s for s, sec, _, w in works if w[3] and project_of(w[3]) == sec["sprint"]}
     recent = sprint_first_recent(now) if cands else None
     stands = sprint_waits({i for i, s in cands.items() if s not in recent}, now) if recent is not None else {}
@@ -1675,10 +1675,10 @@ def role_section(role: str) -> str:
     return LINE_SECTIONS[role]
 
 
-# ---- Beacon Listener line: a one-time fork of the work deputy's session (plan 3.3, owner\x2010-26 split) ----
+# ---- Beacon Listener line: a one-time fork of the work deputy's session (plan 3.3, split) ----
 FORK_INTRO = ("【首次启动】你的会话是从 Arbitros 副总理（原工作副总理）的会话分叉出来的。从现在起你是 Beacon Listener 副总理，"
-              "只管 Beacon Listener 线（Uvox、Beacon Listener 官网、Field Observer、Kiki、Umzy），不要再处理 Arbitros 线的事"
-              "（FOS/FabGrid、FactoryAlign/CPBench、Arbitros 官网、求职、论文），也不要写回原会话。分叉带来的只是原会话压缩后还能恢复的上下文；"
+              "只管 Beacon Listener 线（Uvox、Beacon Listener 官网、Field Observer、Kora、Umzy），不要再处理 Arbitros 线的事"
+              "（VOS/FabGrid、GearShift/GearBench、Arbitros 官网、求职、论文），也不要写回原会话。分叉带来的只是原会话压缩后还能恢复的上下文；"
               "owner 的原话和决定以 incore/records/ 和项目意图卡为准。先读 incore/projects/taste/shared.md（如果存在），"
               "再读本项目的意图卡、口味和经验文件，见 tick-rules.md 的「拆线」一条。\n\n")
 
@@ -1748,7 +1748,7 @@ def parse_verdict(text: str) -> str:
     return found[-1].lower() if found and found[-1].lower() in ("pass", "rework", "blocked") else "unknown"
 
 
-BATCH_MAX = 3  # review rows one deputy session reviews together (owner\x2010-25 "6")
+BATCH_MAX = 3  # review rows one deputy session reviews together (owner (source omitted))
 BATCH_VERDICT_RE = re.compile(r"^[ \t>*`]*VERDICT[ \t]+(\d+)[ \t]*[:：][ \t]*(pass|rework|blocked)\b", re.M | re.I)
 
 
@@ -1837,7 +1837,7 @@ def deputy_model(role: str, kind: str) -> str:
 
 
 def deputy_effort(role: str, kind: str) -> str | None:
-    return EFFORTS.get(kind) if kind == "lessons" else DEPUTY_EFFORTS.get(role, EFFORTS.get(kind))  # lessons stay medium (owner\x2010-25)
+    return EFFORTS.get(kind) if kind == "lessons" else DEPUTY_EFFORTS.get(role, EFFORTS.get(kind))  # lessons stay medium
 
 
 def compact_limit(role: str, project: str | None = None) -> int:
@@ -1919,7 +1919,7 @@ def run_resident(role: str, kind: str, prompt: str, current: dict, last_extra: d
         head, review_rules, tail = prompt.partition(REVIEW_AS_TRIAL)
         prompt = head + delivery_note + review_rules + tail
     if not deputy_ready(role):
-        raise DeputyNotReady(f"{role}: no session and no fork to make (line_split.py not applied, or the fork was stopped)")
+        raise DeputyNotReady(f"{role}: no session and no fork to make (lane_split.py not applied, or the fork was stopped)")
     backlog = BACKLOG.read_text(encoding="utf-8") if BACKLOG.exists() else ""
     prompt += owner_words_block(backlog, role)
     if kind in ("owner", "review", "plan"):
@@ -2053,7 +2053,7 @@ def run_executor(role: str, section: str, item: str, project: str = "general") -
     """One run in the project's resident executor session (deputies.json <role>.executors.<project>, run in the
     project's cwd): new session first, then always resumed, compacted in place once it grows past COMPACT_TOKENS.
     A session flagged `retire` first gets its lessons run and is replaced. Effort alternates per lane by executor
-    runs so far in the ledger. A Haiku run (owner\x2010-09) gets a new session of its own every time and leaves the
+    runs so far in the ledger. A Haiku run gets a new session of its own every time and leaves the
     project's session, its run count and context as they were. Returns (exit_code, run_file, ok, result, elapsed_s, effort)."""
     started = time.time()
     ex = executor_entry(role, project)
@@ -2095,7 +2095,7 @@ def run_executor(role: str, section: str, item: str, project: str = "general") -
     return code, run_file, ok, result, elapsed, effort
 
 
-# ---- Codex executor (owner\x2010-04: while Claude usage waits; models and daily caps in CODEX_TIERS) ----
+# ---- Codex executor ----
 def wsl_path(p: Path) -> str:
     s = str(p)
     return f"/mnt/{s[0].lower()}{s[2:].replace(chr(92), '/')}" if len(s) > 1 and s[1] == ":" else s
@@ -2229,7 +2229,7 @@ def codex_unreviewed(runs: list[dict], project: str, now: datetime | None = None
 
 
 def codex_first_todo(sec: dict, project: str, runs: list[dict] = (), now: datetime | None = None, role: str | None = None) -> tuple[str, str] | None:
-    """The project's first todo Codex may take (owner\x2010-25 via the coordinator: Opus-, Claude- and Haiku-tagged lines are
+    """The project's first todo Codex may take (via the coordinator: Opus-, Claude- and Haiku-tagged lines are
     skipped, not a reason to leave the project; a review row of the project no longer holds it back, as it never did
     Claude's lane: a todo that depends on it is written as blocked); None when there is none. A todo whose text matches a
     Codex run of the last CODEX_HOLD_H hours that was sent back (rework/blocked) or still awaits its review (codex_unreviewed)
@@ -2377,7 +2377,7 @@ def sol_first_spawn(st: dict, t: float, text: str, runs: list[dict] | None = Non
 
 def codex_units() -> set:
     """Unit keys whose live lane lock belongs to a Codex lane (same pid as a live codex lock). Codex does not use Claude's
-    five-hour window, so MAX_PARALLEL and the reserve count only the other units (owner\x2011-01: 20 Codex slots)."""
+    five-hour window, so MAX_PARALLEL and the reserve count only the other units."""
     pids = set()
     for i in range(CODEX_LOCKS):
         p = codex_lock(i)
@@ -2398,7 +2398,7 @@ def codex_units() -> set:
 
 def codex_plan_spawn(st: dict, t: float, text: str, live: set, claude_live: set,
                      runs: list[dict] | None = None) -> str | None:
-    """owner\x2011-01: Codex has a free slot and no row it can take (codex_pick) -> spawn one `codex-plan <role>` for a line
+    """Codex has a free slot and no row it can take (codex_pick) -> spawn one `codex-plan <role>` for a line
     whose deputy is free and whose last plan run is PLAN_COOLDOWN_S old, fewest todos first. Returns the role or None."""
     if not CODEX_PLAN_ON or t - st["aux"].get("codex-plan", -1e9) < CODEX_PLAN_EVERY_S or len(claude_live) >= MAX_PARALLEL \
             or sum(lock_live(codex_lock(i)) for i in range(CODEX_LOCKS)) >= codex_parallel_slots():
@@ -2429,7 +2429,7 @@ def codex_plan_spawn(st: dict, t: float, text: str, live: set, claude_live: set,
 
 def codex_plan_lane(role: str) -> int:
     """One deputy plan run that writes Codex rows (PROMPTS["codex_plan"]). Held back by the hard ceiling, the reserve and
-    MAX_PARALLEL (Claude units only), not by the pacing line (owner\x2011-01)."""
+    MAX_PARALLEL (Claude units only), not by the pacing line."""
     if role not in ROLE_NAMES:
         return 2
     unit, lock = f"codex-plan {role}", lane_lock(role)
@@ -2595,7 +2595,7 @@ def owner_lane() -> int:
         release_lock(OWNER_LOCK)
 
 
-# ---- ask lane (owner\x2010-05: a deputy's `[blocked: 等总理]` row gets a coordinator run at once; only the hard ceiling applies) ----
+# ---- ask lane ----
 def load_ask_state() -> dict:
     try:
         data = json.loads(ASK_STATE.read_text(encoding="utf-8"))
@@ -3040,7 +3040,7 @@ def record_life_date_reminders(role: str, slot: str, status: str, entries: list[
         log("life_dates_record_failed", repr(exc)[:200])
 
 
-# ---- stuck sprint rows (owner\x2011-03 terminal 「机制 ABCD 都做」C): a sprint project's row stuck for STUCK_H goes to the coordinator ----
+# ---- stuck sprint rows (owner (source omitted)C): a sprint project's row stuck for STUCK_H goes to the coordinator ----
 STUCK_H = 6  # a row in the same stuck state for this long counts as stuck
 STUCK_CHECK_S = 600  # the supervisor looks this often (reads every history copy of the backlog)
 STUCK_REPEAT_H = 24  # the same row is written to 组织线 at most this often
@@ -3244,7 +3244,7 @@ def write_report(role: str, now: datetime, slot: str, deferred_ask_notices: list
     text = text.strip()
     if code != 0 or not ok or not text:
         return "", fail_reason(code) + ("" if code in (-1, CEILING_STOP) else "，无有效结果")
-    if re.fullmatch(r"\W*skip\W*", text, re.I):  # reports are never skipped (owner 2026-09-30)
+    if re.fullmatch(r"\W*skip\W*", text, re.I):  # reports are never skipped ()
         text = "这段时间暂无实质进展，流程正常运行。"
     if slot == "09:00" and deferred_ask_notices:
         heading = ("【转总理（夜间延后）】" if any(n.get("kind") == "question" for n in deferred_ask_notices)
@@ -3416,7 +3416,7 @@ def auto_rework(role: str, section: str, line: str, item: str, reason: str, u: f
 
 
 def review_siblings(role: str, section: str, line: str, item: str, packet: dict | None) -> list[dict]:
-    """Up to BATCH_MAX - 1 more [review] rows of the section to review in the same session (owner\x2010-25 "6"): another project,
+    """Up to BATCH_MAX - 1 more [review] rows of the section to review in the same session: another project,
     or the same project on other branches (two rows of a project without branches are not told apart: not batched); a row
     whose packet is hard is left for its own review, which sends it back. No sol run happens here (it would hold the deputy
     lane for up to 600 s per row): a row sol first review applies to (skip_reason None) and has not had its sol run yet is
@@ -3512,7 +3512,7 @@ def run_lane_work(role: str, section: str, kind: str, line: str | None, item: st
         prompt = (packet["text"] if packet else "") + PROMPTS[kind].format(name=ROLE_NAMES[role], section=section, item=item)
         if kind == "coordinate":
             prompt += delivery_note
-        if kind == "review" and role != "quant":  # owner\x2010-04: quant keeps its review as it is
+        if kind == "review" and role != "quant":  # quant keeps its review as it is
             prompt += REVIEW_AS_TRIAL
         if kind == "review" and project_of(item or "") == (parse_backlog(BACKLOG.read_text(encoding="utf-8")).get(section)
                                                           or {}).get("sprint"):
@@ -3598,7 +3598,7 @@ def lane_run(role: str, project: str | None = None) -> int:
             held.append(lane_lock(role, project))
             release_lock(held.pop(0))
         units = lock_units()
-        claude_units = units - codex_units()  # Codex lanes do not use Claude's window (owner\x2011-01: 20 Codex slots)
+        claude_units = units - codex_units()  # Codex lanes do not use Claude's window
         if len(claude_units) > MAX_PARALLEL or sum(1 for k in units if k.startswith(f"{role}:")) > EXECUTORS_PER_LINE:
             log("capped", lane=unit, units=sorted(units))
             return 0
@@ -3800,7 +3800,7 @@ def supervise_step(st: dict, t: float) -> None:
     website_watch(st, t)
     machine_watch_step(st, t)
     dots_watch.step(BACKLOG, log)
-    dots_review.step(sys.modules[__name__])  # owner\x2011-05: first look by dotz at [review] rows; never raises
+    dots_review.step(sys.modules[__name__])  # first look by dotz at [review] rows; never raises
     try:  # a stuck sprint row goes to the coordinator; an aid, never stops the supervisor
         stuck_alarm(st, t)
     except Exception as exc:

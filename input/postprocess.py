@@ -15,7 +15,7 @@ RULES = (
     # 2026-10-16 offline additions; evidence = distinct recordings (outside the bench40 exam) where the owner's text has the term where the ASR had the left side.
     # Evidence is in audits/2026-10-16-input-asr-postprocess-bench.md. Case-insensitive on purpose: the machine output varies in case.
     ("codex-split", re.compile(r"(?<![A-Za-z0-9_])code[ ]x(?![A-Za-z0-9_])", re.I), "Codex", (), None),                      # 3 recordings
-    ("fos-spelled", re.compile(r"(?<![A-Za-z0-9_])f[ ]o[ ]s(?![A-Za-z0-9_])", re.I), "FOS", (), None),                       # 5
+    ("vos-spelled", re.compile(r"(?<![A-Za-z0-9_])v[ ]o[ ]s(?![A-Za-z0-9_])", re.I), "VOS", (), None),                       # 5
     ("fabgrid-misheard", re.compile(r"(?<![A-Za-z0-9_])(?:fiber|five|cyber)[ ]mind(?![A-Za-z0-9_])", re.I), "FabGrid", (), None),  # 4
     ("colab-misspelt", re.compile(r"(?<![A-Za-z0-9_])(?:collab|colan)(?![A-Za-z0-9_])", re.I), "Colab", (), None),           # 4
     ("github-getup", re.compile(r"(?<![A-Za-z0-9_])get[ ]up(?![A-Za-z0-9_])", re.I), "GitHub", ("skill", "上传", "page", "命令"), None),  # 3

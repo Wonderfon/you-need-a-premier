@@ -32,11 +32,11 @@ BACKLOG = "\r\n".join([
     "# backlog",
     "## 组织线",
     "- [todo] 组织：别的活",
-    "- [blocked: 等你决定（不急，今年不投博后）] 求职：材料还差几件。选项：A 现在补，B 明年再说。建议B。",
+    "- [blocked: 等你决定（不急，今年不做）] 求职：材料还差几件。选项：A 现在补，B 明年再说。建议B。",
     "- [blocked: 等你决定] 组织：是否改成每天 09:00 汇总。①改 ②不改。建议改。`Start-Process 'C:\\x\\a.html'` 这件事挡着别的工作。",
     "## 工作线",
     "- [blocked: 等你决定] Uvox：首页主张选哪句。A 现在的；B「Don't do research alone.」；C 别的。建议 B。 〔事实：Stripe 价格 $20；核对 10-17〕",
-    "- [blocked: 等你决定] FOS：片尾那一句要不要改，10-20 前定。建议改。〔事实：导师在 10-25 前有空；核对 10-05〕",
+    "- [blocked: 等你决定] VOS：片尾那一句要不要改，10-20 前定。建议改。〔事实：合作方在 10-25 前有空；核对 10-05〕",
     "- [blocked: 等你决定] Uvox：没有选项的一件事。",
     "- [blocked: 等你决议] 不是这个状态",
     "- [blocked: 等你决定] 写作：读样例（审查员 10-12 加）再定（没有截止日，不急）。①好 ②不好。",
@@ -118,7 +118,7 @@ class PendingTests(unittest.TestCase):
 
     def test_sorted_by_deadline_then_blocking_then_file_order_with_quiet_last(self) -> None:
         lines = [it["line"] for it in pending.extract_pending(self.root, NOW)["items"]]
-        self.assertEqual(lines, [8, 5, 7, 9, 13, 4, 11])  # FOS(deadline), 组织(blocks), Uvox x2, 量化, then 不急: 求职, 写作
+        self.assertEqual(lines, [8, 5, 7, 9, 13, 4, 11])  # VOS(deadline), 组织(blocks), Uvox x2, 量化, then 不急: 求职, 写作
 
     def test_first_seen_comes_from_review_stats_sightings(self) -> None:
         (self.root / "control" / "data").mkdir(parents=True)
@@ -130,7 +130,7 @@ class PendingTests(unittest.TestCase):
 
     def test_options_recommendation_deadline_blocking_and_commands(self) -> None:
         by_line = {it["line"]: it for it in pending.extract_pending(self.root, NOW)["items"]}
-        job, org, uvox, fos = by_line[4], by_line[5], by_line[7], by_line[8]
+        job, org, uvox, vos = by_line[4], by_line[5], by_line[7], by_line[8]
         self.assertEqual([o["label"] for o in job["options"]], ["A", "B"])
         self.assertTrue(job["quiet"])
         self.assertEqual([o["label"] for o in org["options"]], ["①", "②"])
@@ -138,7 +138,7 @@ class PendingTests(unittest.TestCase):
         self.assertEqual(org["commands"], ["Start-Process 'C:\\x\\a.html'"])
         self.assertEqual([o["label"] for o in uvox["options"]], ["A", "B", "C"])
         self.assertEqual(uvox["recommendation"], "建议 B")
-        self.assertIn("10-20 前", fos["deadline"])
+        self.assertIn("10-20 前", vos["deadline"])
         quiet = by_line[11]  # "没有截止日" is no deadline; 不急 anywhere early counts; who-added note is dropped
         self.assertEqual((quiet["deadline"], quiet["quiet"]), (None, True))
         self.assertNotIn("审查员", quiet["summary"])
@@ -249,28 +249,28 @@ class PendingTests(unittest.TestCase):
         self.assertEqual(pending.mark_done(self.data, by_line[5]["id"]), 0)
 
     def test_replies_saved_under_the_old_work_line_go_to_the_line_their_row_is_in_now(self) -> None:
-        """Work-line split (owner\x2010-26): three unhandled old replies (one per destination), one handled, one whose head is in two
+        """Work-line split: three unhandled old replies (one per destination), one handled, one whose head is in two
         lines, one whose row is gone: each reaches exactly one deputy, once; the conflict reaches nobody and stays `new`."""
         row = lambda head: f"- [blocked: 等你决定] {head}。选项：A 好，B 不好。建议 A。"
         after = "\n".join([
             "## 组织线", row("输入台：语音微调要不要继续"), row("撞头：同一句开头"),
-            "## Arbitros 线", row("FOS：片尾要不要改"), row("撞头：同一句开头"),
-            "## Beacon Listener 线", row("Kiki：参考系怎么选"), "",
+            "## Arbitros 线", row("VOS：片尾要不要改"), row("撞头：同一句开头"),
+            "## Beacon Listener 线", row("Kora：参考系怎么选"), "",
         ])
         old = lambda head, status="new": {"at": "2026-10-25T01:00:00Z", "kind": "reply", "id": pending._id("pending", head), "section": "工作线",
                                           "head": head, "option": "A", "note": "", "status": status}
         heads = {k: next(it["head"] for it in pending.extract_text(after, NOW)["items"] if it["head"].startswith(k))
-                 for k in ("输入台", "FOS", "Kiki", "撞头")}
-        records = [old(heads["输入台"]), old(heads["FOS"]), old(heads["Kiki"]), old(heads["撞头"]),
-                   old("Umba：已经不在清单里的那一行。选项：A", "new"), old(heads["FOS"] + "（旧回复，已处理）", "done")]
+                 for k in ("输入台", "VOS", "Kora", "撞头")}
+        records = [old(heads["输入台"]), old(heads["VOS"]), old(heads["Kora"]), old(heads["撞头"]),
+                   old("Umba：已经不在清单里的那一行。选项：A", "new"), old(heads["VOS"] + "（旧回复，已处理）", "done")]
         records[5]["id"] = "handled001"
         self.data.mkdir(parents=True, exist_ok=True)
         (self.data / pending.REPLIES_FILE).write_text(json.dumps({"records": records}, ensure_ascii=False), encoding="utf-8")
         seen = {s: [r["head"][:6] for r in pending.new_replies(self.data, s, after)]
                 for s in ("组织线", "Arbitros 线", "Beacon Listener 线", "量化线")}
         self.assertEqual(seen["组织线"], ["输入台：语音"])
-        self.assertEqual(seen["Beacon Listener 线"], ["Kiki：参"])
-        self.assertEqual(seen["Arbitros 线"], ["FOS：片尾", "Umba：已"])  # its own, and the one whose row is gone
+        self.assertEqual(seen["Beacon Listener 线"], ["Kora：参"])
+        self.assertEqual(seen["Arbitros 线"], ["VOS：片尾", "Umba：已"])  # its own, and the one whose row is gone
         self.assertEqual(seen["量化线"], [])
         self.assertEqual(sum(len(v) for v in seen.values()), 4)  # six saved: one handled, one in two lines: neither delivered
         self.assertNotIn("handled001", pending.replies_block(self.data, "Arbitros 线", "p", after))
@@ -294,7 +294,7 @@ class PendingTests(unittest.TestCase):
         (self.root / "audits" / "2026-10-18-x.md").write_text("打开命令：`Start-Process 'C:\\x\\result.html'`\n\n# t\n", encoding="utf-8")
         (self.root / "audits" / "2026-10-18-late.md").write_text("\n\n\n\n\n\n`Start-Process 'C:\\x\\seventh-line.html'`\n", encoding="utf-8")
         (self.root / "projects" / "backlog.md").write_text(
-            "## 工作线\n- [done 10-17：审查通过；audits/2026-10-18-x.md] FactoryAlign：v1 结果页\n"
+            "## 工作线\n- [done 10-17：审查通过；audits/2026-10-18-x.md] GearShift：v1 结果页\n"
             "- [done 10-17：审查通过；audits/2026-10-18-late.md] 第七行才有命令\n- [done 10-17：审查通过；audits/none.md] 文件不存在\n", encoding="utf-8")
         results = pending.recent_results(self.root, NOW)
         self.assertEqual([r["commands"] for r in results], [["Start-Process 'C:\\x\\result.html'"]])

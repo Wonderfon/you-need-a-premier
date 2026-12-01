@@ -12,7 +12,7 @@ SESSION_6ECC = "your own usage limit ... different from cloud code which has fiv
 
 class TermRuleTests(unittest.TestCase):
     def test_new_terms_and_no_false_positives(self):
-        for raw, expected in [("我是跟 code x 去提的", "我是跟 Codex 去提的"), ("cloud code code x", "Claude Code Codex"), ("这个f o s我们", "这个FOS我们"), ("F O S的项目", "FOS的项目"),
+        for raw, expected in [("我是跟 code x 去提的", "我是跟 Codex 去提的"), ("cloud code code x", "Claude Code Codex"), ("这个v o s我们", "这个VOS我们"), ("V O S的项目", "VOS的项目"),
                               ("fiber mind 是产品", "FabGrid 是产品"), ("Cyber mind agent", "FabGrid agent"), ("谷歌COLLAB上面跑", "谷歌Colab上面跑"), ("Google Colan，它", "Google Colab，它"),
                               ("上传到我的get up", "上传到我的GitHub"), ("这个woozy agent", "这个Uvox agent"), ("阿瑞斯猫是公司", "Arbitros是公司"), ("ARISMO的官网", "Arbitros的官网")]:
             with self.subTest(raw=raw):

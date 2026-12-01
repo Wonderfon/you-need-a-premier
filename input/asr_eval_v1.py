@@ -24,7 +24,7 @@ SESSIONS_DIR = WORKSPACE / "input" / "data" / "sessions"
 OUT_DIR = WORKSPACE / "data" / "asr-eval" / VERSION
 POSTPROCESS_PY = WORKSPACE / "input" / "postprocess.py"
 
-# owner 2026-09-30 23:41 决定不重标、直接排除的 14 条（session id 前 8 位，来源 audits/2026-09-30-voice-confirm-labels.md）
+# 决定不重标、直接排除的 14 条（session id 前 8 位，来源 audits/2026-09-30-voice-confirm-labels.md）
 EXCLUDE_PREFIXES = ("66187581", "fecc5af9", "a81abbd4", "1d94bf4d", "37caf01b", "0f023f1f", "faaa9358",
                     "e80580c2", "3d83cb76", "9de18209", "3e7f324f", "d104db38", "1d47f8d1", "eab651e2")
 TRUSTED_FROM_UTC = "2026-10-01T03:28:00Z"   # 新版（确认时选用途）上线 2026-09-30 23:28 美东
@@ -83,7 +83,7 @@ def literal_label(db, revision_id):
 
 
 def confirmation_survives(db, session_id, revision_id):
-    """确认之后若还存过别的，只有“修改稿/表达改写、且最后一版是文字不同的表达改写”才保留（owner 00:13 的用法）；
+    """确认之后若还存过别的，只有“修改稿/表达改写、且最后一版是文字不同的表达改写”才保留；
     之后出现听写纠错或新转写、末尾是没确认的修改稿、或末尾改写文字与确认版相同，都算失效。"""
     rows = db.execute("SELECT id,kind,content,data_json FROM revisions WHERE session_id=? AND kind!='instruction' "
                       "ORDER BY rowid", (session_id,)).fetchall()

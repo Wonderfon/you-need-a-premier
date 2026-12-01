@@ -57,7 +57,7 @@ def supervisor_pids() -> list[int]:
 
 
 def main() -> int:
-    print("只读快照：仅检查活动锁和 supervisor；实际重启仍按 10-26 B 执行。")
+    print("只读快照：仅检查活动锁和 supervisor；实际重启仍按重启规则执行。")
     print("开始时间取锁文件修改时间；Codex 的角色、项目按同 PID lane 关联，无法关联时显示未知。")
     reasons = []
     try:

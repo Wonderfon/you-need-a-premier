@@ -56,7 +56,7 @@ GALLERY_LIMIT = 400
 
 # A done row waits for the owner to try or look when its completion note (text after "原状态" is history) says
 # 等/交/待 owner|你|他 试用|看|听 ("等 owner 试用", "等你试用", "等 owner 看", "交 owner 看", "待 owner 听"),
-# or "owner|你 看过再定", or carries the reviewer's tag "给 owner [MM-DD]：<做什么>" (owner\x2010-21: the page should show
+# or "owner|你 看过再定", or carries the reviewer's tag "给 owner [MM-DD]：<做什么>" (the page should show
 # what is for him). Waiting for a merge/restart or a decision is not this page's business (owner-pending page).
 WAITING = re.compile(r"(?:等|交|待)\s*(?:owner|你|他)\s*(?:试用|看|听)|(?:owner|你)\s*看过再|给\s*(?:owner|你)\s*(?:\d{2}-\d{2}\s*)?[：:]")
 _TAG_DAY = re.compile(r"给\s*(?:owner|你)\s*(\d{2})-(\d{2})")  # date for done rows whose stamp has no day ("done 16:56")
@@ -112,7 +112,7 @@ def _inside(folder: Path, rel: str, want_dir: bool) -> Path | None:
 
 
 def audit_href(root: Path, command: str, key: str, wt: Path | None = None) -> str | None:
-    """This browser's link for a `Start-Process '<file or folder in audits, or a file in wt>'` command (owner\x2010-21:
+    """This browser's link for a `Start-Process '<file or folder in audits, or a file in wt>'` command (
     over SSH or Tailscale those commands open on the home PC, not where he is reading); None for anything else."""
     found = _OPEN.match(command.strip())
     if found and wt is not None:

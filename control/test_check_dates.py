@@ -32,10 +32,10 @@ class CheckDatesTests(unittest.TestCase):
         return build_report(self.path, today)
 
     def test_reordered_columns_and_escaped_pipe_keep_source_line(self):
-        self.report("| | 2026-11-02 | OPT | A \\| B | 2026-11-09 | 2026-10-10 |\n")
+        self.report("| | 2026-11-02 | 护照 | A \\| B | 2026-11-09 | 2026-10-10 |\n")
         row = read_rows(self.path)[0]
         self.assertEqual((row.table, row.line, row.cells["出处"]), (1, 4, "A | B"))
-        self.assertIn("[表 1 dates.md:4] OPT｜日期 2026-11-09｜剩 7 天",
+        self.assertIn("[表 1 dates.md:4] 护照｜日期 2026-11-09｜剩 7 天",
                       build_report(self.path, TODAY))
 
     def test_month_blank_and_text_windows_are_counted_without_guessing(self):
@@ -53,7 +53,7 @@ class CheckDatesTests(unittest.TestCase):
         self.assertIn("提前 30 天 2026-10-10（已过 23 天）", report)
 
     def test_reminder_today_and_overdue_before_deadline(self):
-        report = self.report("| | 2026-11-02 | OPT | | 2026-11-09 | 2026-10-10 |\n")
+        report = self.report("| | 2026-11-02 | 护照 | | 2026-11-09 | 2026-10-10 |\n")
         self.assertIn("2. 30 天／7 天提醒候选（2 条）", report)
         self.assertIn("提前 7 天 2026-11-02（今天）｜日期 2026-11-09｜剩 7 天", report)
         self.assertIn("提前 30 天 2026-10-10（已过 23 天）", report)

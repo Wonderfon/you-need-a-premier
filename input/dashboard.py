@@ -44,7 +44,7 @@ SERVICES = (("input", ("input", "data", "server-process.json")),
             ("backup", ("data", "backups", "watcher-process.json")),
             ("discord", ("discord", "data", "gateway-process.json")))
 # Backlog sections as control/tick.py maps them to roles, coordinator first. The old 工作线 title stays an alias of `work`
-# (listed first, so the new title is the one a role's card shows) until backlog.md is converted by control/line_split.py.
+# (listed first, so the new title is the one a role's card shows) until backlog.md is converted by control/lane_split.py.
 PLAN_SECTIONS = {}  # instance.json `lines` in order, the old 工作线 title just before the work line's own
 for _role, _title in ic.get("lines").items():
     if _role == "work":

@@ -36,8 +36,8 @@ class ReferenceCheck(unittest.TestCase):
         self.assertEqual((result["files"], result["references"], result["missing"]), (1, 2, []))
 
     def test_directory_only_in_workspace_root_is_not_missing(self):
-        (self.workspace / "projects" / "driving-course-sim").mkdir(parents=True)
-        result = self.check_text("projects/driving-course-sim 与 projects/nowhere-x\n")
+        (self.workspace / "projects" / "eight-sim").mkdir(parents=True)
+        result = self.check_text("projects/eight-sim 与 projects/nowhere-x\n")
         self.assertEqual((result["references"], [m["path"] for m in result["missing"]]),
                          (2, ["projects/nowhere-x"]))
 

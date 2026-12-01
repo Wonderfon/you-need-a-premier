@@ -1,4 +1,4 @@
-"""Can the local 35B model start or keep running right now?  (owner\x2010-21 option A: yield to the input station.)
+"""Can the local 35B model start or keep running right now?
 
 Run: python control/gpu_yield.py        (prints the decision; exit code 0 = allowed, 1 = not allowed)
 Import: from gpu_yield import can_run;  d = can_run();  if not d.allowed: wait / pause (d.reason says why)

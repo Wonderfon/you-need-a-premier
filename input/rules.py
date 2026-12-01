@@ -195,7 +195,7 @@ def undo(path, log_id):
 # What each built-in rule hears, in words (the regex stays in postprocess.py).
 BUILTIN_HEARD = {
     "q5-model-name": "Q五", "claude-code-name": "cloud code", "anthropic-claude-name": "anthropic cloud",
-    "claude-standalone-name": "cloud（单独出现）", "codex-split": "code x", "fos-spelled": "f o s",
+    "claude-standalone-name": "cloud（单独出现）", "codex-split": "code x", "vos-spelled": "v o s",
     "fabgrid-misheard": "fiber / five / cyber mind", "colab-misspelt": "collab / colan", "github-getup": "get up",
     "uvox-misheard": "woozy / woothie", "arbitros-misheard": "阿瑞斯猫 / 阿瑞斯莫斯 / arismo",
 }

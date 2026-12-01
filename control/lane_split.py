@@ -1,16 +1,16 @@
-"""Work-line split, the one-off migration (owner\x2010-26/10-27; plan audits/2026-10-26-work-line-split-plan.md sections 4-6 and 8.3).
+"""Work-line split, the one-off migration.
 
-  python control\\line_split.py            dry run: say what would move, change nothing
-  python control\\line_split.py apply      convert backlog.md and deputies.json (backup first), write control\\data\\line-split.json
-  python control\\line_split.py rollback   undo it from line-split.json
+  python control\\lane_split.py            dry run: say what would move, change nothing
+  python control\\lane_split.py apply      convert backlog.md and deputies.json (backup first), write control\\data\\line-split.json
+  python control\\lane_split.py rollback   undo it from line-split.json
 
 Needs the dispatcher stopped: control\\data\\tick.PAUSE exists and no supervisor, owner, report, ask, work/uvox deputy or
 work/uvox/coordinator-input lane lock is live; otherwise it refuses and changes nothing.
 
-backlog.md: `## 工作线` becomes `## Arbitros 线` (weight 36 -> 24); open rows of Uvox, Beacon Listener, Field Observer and Kiki
+backlog.md: `## 工作线` becomes `## Arbitros 线` (weight 36 -> 24); open rows of Uvox, Beacon Listener, Field Observer and Kora
 (and the free-text notes that start with those names) move to a new `## Beacon Listener 线` (weight 12); open 输入台/语音 rows
 move to the end of `## 组织线`. done / done-ref / excluded rows and every other row stay where they were, text untouched.
-deputies.json: the work deputy's executors uvox, beaconlistener, fieldlistener and kiki move to a new role `uvox`, which starts as a
+deputies.json: the work deputy's executors uvox, beaconlistener, fieldobserver and kora move to a new role `uvox`, which starts as a
 `fork_from` entry (tick.run_resident forks the work deputy's session on its first run, once); the active `input` executor
 becomes the coordinator's (KEEP_INPUT_FROM), the other one is set aside under `migrated`, never dispatched."""
 from __future__ import annotations
@@ -31,8 +31,8 @@ import tick  # noqa: E402
 
 # ---- CONFIG ----
 OLD, ARBITROS, LISTENER, ORG = line_map.LEGACY_SECTION, line_map.ARBITROS, line_map.LISTENER, line_map.ORG
-SHARE = (24, 36)  # Arbitros' part of the old weight: owner\x2010-26 "拆线：照建议" (36 -> 24 + 12); any other old weight is split 2:1
-LISTENER_PROJECTS = ("uvox", "beaconlistener", "fieldlistener", "kiki")  # executors that move to role uvox
+SHARE = (24, 36)  # Arbitros' part of the old weight: owner (source omitted) (36 -> 24 + 12); any other old weight is split 2:1
+LISTENER_PROJECTS = ("uvox", "beaconlistener", "fieldobserver", "kora")  # executors that move to role uvox
 # The two input executors: work's (created 10-08, 17 runs, last run 10-27) is the one the input rows have been going to; the
 # coordinator's (2 runs, last 10-25) is older and almost empty. The plan (6.1) kept the coordinator's; its snapshot showed 10 runs
 # against 2, and a session that has done the voice-input work since 10-08 is worth more than a clean one. "coordinator" restores the plan's choice.
@@ -42,7 +42,6 @@ MANIFEST = tick.DATA / "line-split.json"
 
 _ROW = re.compile(r"^- \[(.+?)\] (.+)$")
 _HEADER_TEXT = re.compile(r"^(权重|冲刺|空闲补行暂停到)[：:]")
-_RECORDS = ("records\x2f2026-10-26-owner-discord-plane-answers.json、records\x2f2026-10-26-owner-discord-split-ok-postprocess-prompt.json")
 
 
 class SplitError(RuntimeError):
@@ -135,13 +134,13 @@ def convert_backlog(lines: list[str]) -> tuple[list[str], dict]:
     before = kept[w]
     total, arbitros, listener = _weights(before)
     rest = before.rstrip("\r")[tick.WEIGHT_RE.match(before.rstrip("\r")).end():]
-    note = (f"【owner\x2010-26 Discord「拆线：照建议」（records\x2f2026-10-26-owner-discord-split-ok-postprocess-prompt.json）：原工作线 {_num(total)}% "
-            f"拆成本线 {_num(arbitros)}% 和 Beacon Listener 线 {_num(listener)}%；Kiki 和两个 Listener 网站归 Beacon Listener 线"
-            f"（records\x2f2026-10-26-owner-discord-plane-answers.json）；总理 10-27 用 control/line_split.py 实施】")
+    note = (f"【原工作线 {_num(total)}% "
+            f"拆成本线 {_num(arbitros)}% 和 Beacon Listener 线 {_num(listener)}%；Kora 和两个 Listener 网站归 Beacon Listener 线"
+            f"；用 control/lane_split.py 实施】")
     kept[w] = f"权重：{_num(arbitros)}%（{note}" + rest[1:] + cr if rest.startswith("（") else f"权重：{_num(arbitros)}%（{note}）" + rest + cr
-    weight_listener = (f"权重：{_num(listener)}%（owner\x2010-26 Discord「Kiki归beacon listener线」「拆线：照建议」（{_RECORDS}）：原工作线 {_num(total)}% "
-                       f"拆成 Arbitros 线 {_num(arbitros)}% 和本线 {_num(listener)}%；本线管 Uvox、Beacon Listener 官网、Field Observer 和 Kiki，"
-                       f"各项目原有的暂停、优先级和 owner 已定的边界照旧；总理 10-27 用 control/line_split.py 实施）" + cr)
+    weight_listener = (f"权重：{_num(listener)}%（原工作线 {_num(total)}% "
+                       f"拆成 Arbitros 线 {_num(arbitros)}% 和本线 {_num(listener)}%；本线管 Uvox、Beacon Listener 官网、Field Observer 和 Kora，"
+                       f"各项目原有的暂停、优先级和 owner 已定的边界照旧；用 control/lane_split.py 实施）" + cr)
     new_section = [f"## {LISTENER}" + cr, weight_listener, *moved[LISTENER]]
     out = lines[:a] + [f"## {ARBITROS}" + cr] + kept + [cr] + new_section + (trailing or [cr]) + lines[b:]
     o = _section(out, ORG)

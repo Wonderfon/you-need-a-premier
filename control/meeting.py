@@ -1,4 +1,4 @@
-"""Terminal meeting tool (owner\x2010-07): the coordinator chairs in a terminal session and calls each attendee's resident
+"""Terminal meeting tool: the coordinator chairs in a terminal session and calls each attendee's resident
 session in turn, so they hear each other through the minutes file.
 
   python control/meeting.py start <slug> <role...> [议题=<text>]   create incore/meetings/<date>-<slug>.md
@@ -87,7 +87,7 @@ def turn(role: str, slug: str | None = None, words: int = DEFAULT_WORDS) -> int:
         print(f"{role} 不在 {path.name} 的与会人里")
         return 2
     if not tick.deputy_ready(role):  # a forked role (uvox) before its fork exists never starts blank
-        print(f"{tick.ROLE_NAMES[role]} 还没有会话（拆线迁移 line_split.py 没跑，或分叉停下来待查），这次不发言")
+        print(f"{tick.ROLE_NAMES[role]} 还没有会话（拆线迁移 lane_split.py 没跑，或分叉停下来待查），这次不发言")
         return 5
     if not tick.fork_source_free(role):  # its first turn would fork the work deputy's session, which is in use
         print(f"{tick.ROLE_NAMES[role]} 的首次发言要分叉 Arbitros 副总理的会话，那个会话正忙，稍后再 turn {role}")

@@ -1,4 +1,4 @@
-"""「要你的」页的数据：「等你决定」页和待审页并成一页（owner\x2010-27 终端）。
+"""「要你的」页的数据：「等你决定」页和待审页并成一页。
 
 每次从 projects/backlog.md 现读，不缓存。一张卡对应 backlog 里的一行，四种：
   D 定      `[blocked: 等你决定]` 行：选项按钮加附言，回复写 data/owner-replies.json（副总理下次运行照办）
@@ -348,7 +348,7 @@ def _public(card: dict[str, Any]) -> dict[str, Any]:
 
 def old_view(card: dict[str, Any]) -> bool:
     """The 「可能已过时」 group: every 知道就行 card and any 看/试 card hanging for more than STALE_DAYS. The page folds it and the
-    headline (count, minutes, default list) leaves it out (owner\x2010-27 rework 2)."""
+    headline (count, minutes, default list) leaves it out."""
     return card["kind"] == "K" or (card["kind"] == "V" and card["stale"])
 
 

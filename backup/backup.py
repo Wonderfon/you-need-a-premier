@@ -36,15 +36,15 @@ except ImportError:
 MEMORY_DIR = Path(_V["sessions_dir"]) / "memory"  # outside ROOT
 CONFIG_GIT = _V["git_exe"]
 GIT = shutil.which("git") or CONFIG_GIT
-# Organization state (owner\x2010-06 A): (folder under ROOT, glob filter or None = everything the usual rules allow)
+# Organization state: (folder under ROOT, glob filter or None = everything the usual rules allow)
 ORG_SOURCES = (("projects", "*.md"), ("projects", "*.json"), ("audits", None), ("data/config-sync", None),
                ("meetings", None), ("review-audio", None), ("control/data/backlog-history/daily", None),
-               ("data/arbitros-backup", None),  # owner\x2010-21 A: the site database copy rides the daily ZIP
-               ("data/poetry-collection", None),  # owner\x2010-31: his poem ratings, feedback and tags 「保存好，管理好」
-               ("discord/data/attachments", None),  # owner\x2011-04 A (Premier G4): the files he sent over Discord, original bytes
+               ("data/arbitros-backup", None),  # the site database copy rides the daily ZIP
+               ("data/poetry-collection", None),  # his poem ratings, feedback and tags 
+               ("discord/data/attachments", None),  # (Premier G4): the files he sent over Discord, original bytes
                ("notify/data", None))  # Premier G8: send receipts (sent.jsonl), so a restored machine does not resend
-ORG_FLAT = (("control/data", ("*.json", "*.jsonl", "*.md")),)  # top level only: ticks/, runs/, *.lock stay out (owner\x2010-13)
-# owner\x2010-21: his replies and ratings on the pending page are his own words; keep them like records
+ORG_FLAT = (("control/data", ("*.json", "*.jsonl", "*.md")),)  # top level only: ticks/, runs/, *.lock stay out
+# his replies and ratings on the pending page are his own words; keep them like records
 ORG_FILES = ("data/intel-pushed.jsonl", "data/owner-replies.json", "data/owner-ratings.json",
              "data/owner-todo-ids.json", "data/review-dismissed.json",  # Premier G1: card numbers and which cards he has dismissed (absent = skipped)
              "input/data/llm-postprocess.json",  # Premier G2: the polish settings (no secrets in it); private-https.json is NOT taken, the owner fills it in
@@ -77,36 +77,36 @@ DRIVE_DB_GLOB = Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "DriveFS"
 DRIVE_RECHECK_S = 300
 BUNDLE_PATH = "git/incore.bundle"
 PROJECT_BUNDLE_DIR = "git/projects"
-PROJECT_PARENTS = ("ClaudeMigration/project files", "projects")  # under ROOT's parent; each child with a .git gets one bundle
+PROJECT_PARENTS = ("OrgMigration/project files", "projects")  # under ROOT's parent; each child with a .git gets one bundle
 BUNDLE_MAX = 300 * 1024 * 1024
 CREDENTIAL_FILE = re.compile(r"\.env(\..*)?$|\.pem$", re.I)
 CREDENTIAL_OK = re.compile(r"\.(example|sample|template)$", re.I)
 # "repo:path" exact pairs the coordinator reviewed on 10-13 as false positives (design tokens, code names, reference keys).
 # Only these pass; the same name in another repo, or a new credential-type file, is still refused.
-CREDENTIAL_ALLOW = {"ClaudeMigration/project files/technical-asset-handover:src/handover_scan/estimators/tokens.py",
-                    "ClaudeMigration/project files/Uvox:Uvox-mainApp/static/v2/tokens.css",
-                    "ClaudeMigration/project files/Uvox:Uvox-mainApp/tests/test_citation_keys.py",
-                    "ClaudeMigration/project files/Uvox:Uvox-mainApp/tests/test_v2_tokens.py",
+CREDENTIAL_ALLOW = {"OrgMigration/project files/project-ten:src/ten_scan/estimators/tokens.py",
+                    "OrgMigration/project files/Uvox:Uvox-mainApp/static/v2/tokens.css",
+                    "OrgMigration/project files/Uvox:Uvox-mainApp/tests/test_citation_keys.py",
+                    "OrgMigration/project files/Uvox:Uvox-mainApp/tests/test_v2_tokens.py",
                     "projects/arbitrosai-website:server/templates/tpl/key_points.html",
-                    "ClaudeMigration/project files/Uvox:Uvox-mainApp/tests/test_local_trial_key.py",
-                    "projects/factoryalign:bench/token_columns.py",
-                    "projects/factoryalign:decision_data/decouple_out/tokenizer-check.json",
-                    "projects/factoryalign:decision_data/frozen/tokenizer-check.json",
-                    "projects/factoryalign:decision_data/r3_out/tokenizer-check.json",
-                    "projects/factoryalign:decision_data/tokenizer_check.py",
-                    "ClaudeMigration/project files/style_rewriter:experiments/expand_v3_retrain_prep/tokenizer_v2.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/expand_v3_retrain_prep/tokenizer_v3.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/four_step/trainsets_tokens.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/poetry_prereg/datagate/tokenizer_manifest.json",
-                    "ClaudeMigration/project files/style_rewriter:scripts/token_harness_antislop.py",
-                    "ClaudeMigration/project files/style_rewriter:scripts/token_harness_browser.py",
-                    "ClaudeMigration/project files/style_rewriter:scripts/token_harness_report.py",
-                    "ClaudeMigration/project files/style_rewriter:tests/test_token_harness_antislop.py",
-                    "ClaudeMigration/project files/style_rewriter:experiments/blind_read_kit/blind_key.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/blind_read_kit/two_routes/blind_key.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/copy_acceptance/key.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/demo/key.json",
-                    "ClaudeMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/ready/key.json"}  # 11-05 Premier 2b: tokenizer configs and token/key-named source; history checked, no secret patterns; the last 5 are blind-read answer keys (committed by the blind-read tool, a6bfb33 ffe9052 8cd9803 b7c52f1 94dd1bb; checked by the coordinator)
+                    "OrgMigration/project files/Uvox:Uvox-mainApp/tests/test_local_trial_key.py",
+                    "projects/gearshift:bench/token_columns.py",
+                    "projects/gearshift:decision_data/decouple_out/tokenizer-check.json",
+                    "projects/gearshift:decision_data/frozen/tokenizer-check.json",
+                    "projects/gearshift:decision_data/r3_out/tokenizer-check.json",
+                    "projects/gearshift:decision_data/tokenizer_check.py",
+                    "OrgMigration/project files/style_rewriter:experiments/expand_v3_retrain_prep/tokenizer_v2.json",
+                    "OrgMigration/project files/style_rewriter:experiments/expand_v3_retrain_prep/tokenizer_v3.json",
+                    "OrgMigration/project files/style_rewriter:experiments/four_step/trainsets_tokens.json",
+                    "OrgMigration/project files/style_rewriter:experiments/poetry_prereg/datagate/tokenizer_manifest.json",
+                    "OrgMigration/project files/style_rewriter:scripts/token_harness_antislop.py",
+                    "OrgMigration/project files/style_rewriter:scripts/token_harness_browser.py",
+                    "OrgMigration/project files/style_rewriter:scripts/token_harness_report.py",
+                    "OrgMigration/project files/style_rewriter:tests/test_token_harness_antislop.py",
+                    "OrgMigration/project files/style_rewriter:experiments/blind_read_kit/blind_key.json",
+                    "OrgMigration/project files/style_rewriter:experiments/blind_read_kit/two_routes/blind_key.json",
+                    "OrgMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/copy_acceptance/key.json",
+                    "OrgMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/demo/key.json",
+                    "OrgMigration/project files/style_rewriter:experiments/four_step/restyle_v3_blind/ready/key.json"}  # 11-05 Premier 2b: tokenizer configs and token/key-named source; history checked, no secret patterns; the last 5 are blind-read answer keys (committed by the blind-read tool, a6bfb33 ffe9052 8cd9803 b7c52f1 94dd1bb; checked by the coordinator)
 # Names of org-state files that are never saved: secrets, tokens, keys (a whole word, so keyboard.png stays), *.dpapi.
 # `.env` and every other dot-name are already refused by _allowed(). records/ keeps its older, narrower rules.
 SENSITIVE = re.compile(r"secret|token|(?<![a-z])keys?(?![a-z])|apikey|\.dpapi$", re.I)
@@ -961,7 +961,7 @@ def snapshot_once(target: Path | None = None, *, root: Path = ROOT, archive_now:
                 receipt["drive_local_evidence"] = _drive_evidence_cached(local, package["package_name"], package["package_bytes"])
             except Exception:
                 receipt["drive_local_evidence"] = "unavailable"
-    if ARBITROS_STEP and root == ROOT.resolve():  # the Arbitros website's data (owner\x2010-11); test/restore roots never reach the server
+    if ARBITROS_STEP and root == ROOT.resolve():  # the Arbitros website's data; test/restore roots never reach the server
         receipt.update(ARBITROS_STEP(root))  # never raises; a failure is `arbitros_error`, not a watcher failure
     atomic_json(local / "status.json", receipt)
     return receipt

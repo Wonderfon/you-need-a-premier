@@ -50,7 +50,7 @@ class RestartCheck(unittest.TestCase):
 
     def test_live_lanes_and_codex_list_identity_and_block(self):
         path = self.lock(check.tick.lane_lock("coordinator", "incore"), 101)
-        self.lock(check.tick.lane_lock("work", "technical-asset-handover"), 202)
+        self.lock(check.tick.lane_lock("work", "project-ten"), 202)
         self.lock(check.tick.lane_lock("life"), 303)
         self.lock(check.tick.codex_lock(0), 101)
         self.lock(check.tick.codex_lock(check.tick.CODEX_LOCKS - 1), 202)
@@ -58,7 +58,7 @@ class RestartCheck(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("活动 lane 锁：3", output)
         self.assertIn("活动 Codex 锁：2", output)
-        self.assertIn("角色 work | 项目 technical-asset-handover", output)
+        self.assertIn("角色 work | 项目 project-ten", output)
         self.assertIn("角色 life | 项目 —", output)
         self.assertIn("codex.lock | 角色 coordinator | 项目 incore", output)
         stamp = datetime.fromtimestamp(path.stat().st_mtime).astimezone().isoformat(timespec="seconds")

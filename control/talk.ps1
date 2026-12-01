@@ -8,7 +8,7 @@ status while open; on exit a runs.jsonl row (kind 'terminal', tokens, cost), las
 if the session grew past the limit. Closing the window instead of /exit is fine: the scheduler records it.
 An agent runs in its project's folder with the scheduler's --add-dir folders and the executor model (from `tick.py launch`).
 Usage:  pwsh -File <incore>\control\talk.ps1 work
-        pwsh -File <incore>\control\talk.ps1 work fos
+        pwsh -File <incore>\control\talk.ps1 work vos
         pwsh -File <incore>\control\talk.ps1 uvox uvox
         (work = Arbitros 线 | uvox = Beacon Listener 线 | quant | intelligence | life | coordinator; project: a key of tick.py PROJECTS, or general)
         -PrintOnly prints the claude command line and exits without taking the lock.

@@ -1,4 +1,4 @@
-"""Pre-review packet (owner\x2010-05, 程序化降本 1/4): the facts a reviewer would otherwise dig out with git/ls/Glob calls,
+"""Pre-review packet: the facts a reviewer would otherwise dig out with git/ls/Glob calls,
 plus the hard condition under which the timer sends a [review] row straight back without calling an LLM.
 
 build() inspects git (including merge-tree), the audits folder, the project folder; no worktree or ref is changed.

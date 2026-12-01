@@ -66,7 +66,7 @@ class MeetingCase(unittest.TestCase):
         meeting.say("owner", "各说一句")
         self.assertEqual(meeting.turn("intelligence"), 0)
         s = self.sessions[0]
-        self.assertEqual((s["kind"], s["sid"], s["resume"], s["model"], s["effort"]), ("meeting", "sid-intel", True, "sonnet", "high"))  # owner\x2010-25: intelligence at high
+        self.assertEqual((s["kind"], s["sid"], s["resume"], s["model"], s["effort"]), ("meeting", "sid-intel", True, "sonnet", "high"))  # intelligence at high
         self.assertIn("说卡点", s["prompt"])
         self.assertIn("各说一句", s["prompt"])  # minutes so far
         text = path.read_text(encoding="utf-8")

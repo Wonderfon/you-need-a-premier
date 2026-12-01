@@ -1,4 +1,4 @@
-"""sol first review (owner\x2010-25 "1 3 4 6 做", records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json). run() is called
+"""Sol first review. run() is called
 BEFORE the authoritative review: a read-only sol review of the frozen evidence. When sol judges pass and the row is not drawn
 for the spot check (every SPOT_EVERY-th pass, one at random), primary() turns the row into done and the deputy never
 reviews it; any other outcome goes to the deputy as before, who is not shown sol's verdict.
@@ -20,20 +20,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # ---- CONFIG ----
-DAILY_CAP = 200  # owner\x2011-03 terminal 「提高上限到200次。维持两天先试试」 (was 60 since 10-25); review on 11-05
+DAILY_CAP = 200  # owner (source omitted) (was 60)
 USAGE_MAX_AGE_S = 1800  # observe_quota: only sessions touched this recently, unless any_age
 TIMEOUT_S = 600
 MODEL, EFFORT = "gpt-6.1-sol", "high"
 SPOT_EVERY, SPOT_STREAK = 5, 2  # one random pass in every 5 goes to the deputy; this many spot reworks in a row switch off
 RNG = random.Random()
-# The deputy keeps outside-facing/Opus work and reviewer-merged rows (10-04 B), except the two life repos handed off below.
+# The deputy keeps outside-facing/Opus work and reviewer-merged rows, except the two life repos handed off below.
 OFFICIAL_SITE = "官网"
-# owner\x2011-03 terminal 「现在就改」: internal reports only for the owner to read (给 owner 看, 交 owner, 通知 owner) go to sol
+# owner (source omitted): internal reports only for the owner to read (给 owner 看, 交 owner, 通知 owner) go to sol
 # first too, whatever the burn line; life audience/release work stays with the deputy, other lines may use widened().
 OWNER_FACING = re.compile(r"观众试看|给\s*owner\s*试|owner\s*试用?|过审当场|对外|发布|上线", re.I)
 NEGATIONS = ("不", "别", "勿", "无需", "禁止", "不要")  # a keyword right after one of these (不对外联系) is the row's own limit, not a request
-MERGE_REPOS = ("Thinking Engines", "style_rewriter", "driving-course-sim", "Blade_Heart_Battle_Demo")
-LIFE_MERGE_REPOS = ("style_rewriter", "poetry-mask")  # owner\x2011-01: sol reviews, life deputy merges
+MERGE_REPOS = ("Thinking Engines", "style_rewriter", "eight-sim", "Blade_Heart_Battle_Demo")
+LIFE_MERGE_REPOS = ("style_rewriter", "poetry-mask")  # sol reviews, life deputy merges
 FOLLOWUP_MAX = 20  # rows listed in the deputy's next review prompt
 # Conservative exclusion: a run that changed one of these paths continues through the existing authoritative review only.
 # Only the changed-file list is matched, not the task text ("don't touch tick.py" must not exclude); the quant line and
@@ -167,7 +167,7 @@ def candidates(tk, secs: dict, runs: list[dict]) -> list[tuple]:
 
 
 def widened(tk, ex: dict | None) -> bool:
-    """10-26 (owner 「sol 先审扩大范围也做」): while the Codex weekly reading is 10+ points behind the burn line (tick.codex_burning),
+    """10-26: while the Codex weekly reading is 10+ points behind the burn line (tick.codex_burning),
     a Codex-executed row outside the quant line is also sol-reviewed first when it is owner-facing or touched EXCLUDED paths.
     Kept as before: quant, the Opus tag, PROTECTED, credential/risky paths and the SPOT_EVERY spot check. Life audience
     and release rows stay with the deputy; its two merge repos have a separate handoff. Other reviewer-merged rows are
@@ -436,7 +436,7 @@ def primary(tk, role: str, section: str, line: str, item: str, shadow: dict) -> 
             # One locked transaction: never mark done without also handing every frozen branch to the deputy.
             tk.backlog_io.apply_batch([{"section": section, "old_line": line, "expected_state": "review",
                                        "new_state": state, "insert_after": [
-                                           f"- [todo] 写作模型：合并 {branch}（sol 已审过，生活副总理照 10-04 B 合并）"
+                                           f"- [todo] 写作模型：合并 {branch}（sol 已审过，生活副总理照合并规则合并）"
                                            for branch in sol["merge_branches"]]}], tk.BACKLOG)
         elif not tk.rewrite_line(line, f"- [{state}] {item}"):
             tk.log("skipped", "backlog line changed before sol done", role=role, item=item, kind="review")

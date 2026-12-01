@@ -1,4 +1,4 @@
-"""md -> one self-contained HTML page with a fixed calm style, no dependencies (owner\x2010-16: long things for him are HTML).
+"""Md -> one self-contained HTML page with a fixed calm style, no dependencies.
 Usage: python md2html.py <file.md> [<file.md> ...]   writes <file>.html next to each md and prints its path.
 Covers what our result files use: headings, paragraphs, lists (nested by indent), tables, fenced code, quotes, bold, inline code, links."""
 import html

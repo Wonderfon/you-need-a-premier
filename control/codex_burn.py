@@ -1,4 +1,4 @@
-"""Codex weekly-quota burn line (owner\x2010-26, records\x2f2026-10-26-owner-terminal-codex-window-reset-burn.json): the unused
+"""Codex weekly-quota burn line: the unused
 part of a weekly window is lost at its reset, so the weekly used_percent should follow a straight line from 0% at the window's
 start to TARGET_PERCENT at the target time (the next unexpired reset card's local expiry time, or the window's
 resets_at if that comes first). `behind_points` > 0 means usage is below the line. Stdlib only; tick, review_stats and
@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime
 
 # ---- CONFIG ----
-CODEX_RESET_CARDS = ("2026-11-30 15:00", "2026-12-01 17:33")  # local expiries; owner presses the cards himself (11-01)
+CODEX_RESET_CARDS = ("2026-11-30 15:00", "2026-12-01 17:33")  # local expiries; owner presses the cards himself
 TARGET_PERCENT = 95.0
 BEHIND_POINTS = 10.0  # this far below the line: more Codex slots and a wider sol first review (tick.py)
 SPEED_HOURS = 6  # the recent speed for the projection is measured over this many hours
@@ -104,7 +104,7 @@ def standing(observation: dict | None, now: datetime) -> dict | None:
 
 
 def reset_note(observation: dict | None, now: datetime) -> str:
-    # Owner 11-01: suggest the earliest-expiring card at >=95% with >=36 h until the natural reset.
+    # suggest the earliest-expiring card at >=95% with >=36 h until the natural reset.
     # In its final 24 h, suggest it whenever net gain >0; otherwise say to let it expire. Never press it automatically.
     s = standing(observation, now)
     cards = sorted(_reset_card_time(at) for at in CODEX_RESET_CARDS if _reset_card_time(at) > now)

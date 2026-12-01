@@ -175,7 +175,7 @@ def ensure_server(root: Path, settings: dict[str, Any]) -> None:
     raise LLMError("本地模型没有启动成功；没有写入新版本。")
 
 
-CHUNK_CHARS = 1200  # owner\x2011-02: a 17-min transcript (4030 chars) came back cut at max_tokens; send long text in pieces
+CHUNK_CHARS = 1200  # a 17-min transcript (4030 chars) came back cut at max_tokens; send long text in pieces
 MAX_REPEAT_RETRIES = 2
 REPEAT_RETRY_SETTINGS = ((1.1, 64), (1.2, 128))
 

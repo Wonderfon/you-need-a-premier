@@ -346,7 +346,7 @@ class SnapshotTests(unittest.TestCase):
                          "jobs": ex("dddddddd44", iso(30), iso(20)),                 # only blocked
                          "thesis": ex("eeeeeeee55", iso(30), iso(20)),               # nothing
                          "writing": ex("ffffffff66", iso(10), None),                 # unfinished and recent
-                         "driving": ex("gggggggg77", iso(600), None),                # unfinished but long dead
+                         "eight": ex("gggggggg77", iso(600), None),                # unfinished but long dead
                          "general": ex("hhhhhhhh88", iso(30), iso(20)),              # todo without a project prefix
                          "jianzhixin": ex("iiiiiiii99", iso(30), iso(20))}},         # lock file with a dead pid
             "quant": {"status": "idle", "current": None, "executors": {}},
@@ -373,14 +373,14 @@ class SnapshotTests(unittest.TestCase):
         status = {a["project"]: a["status"] for a in work["agents"]}
         self.assertEqual(status, {"input": "running", "writing": "running", "uvox": "review", "umba": "todo",
                                   "intel": "unstarted", "general": "todo", "jobs": "blocked", "thesis": "idle",
-                                  "driving": "idle", "jianzhixin": "idle"})
+                                  "eight": "idle", "jianzhixin": "idle"})
         # A live lock beats the todo row of the same project; a stale unfinished entry and a dead lock do not run.
         self.assertEqual([a["status"] for a in work["agents"]][:2], ["running", "running"])
         self.assertEqual(work["counts"], {"running": 2, "review": 1, "todo": 2, "blocked": 1, "idle": 3, "unstarted": 1})
         uvox = next(a for a in work["agents"] if a["project"] == "uvox")
         self.assertEqual((uvox["session"], uvox["runs"], uvox["review"], uvox["first_pass_rate"], uvox["reviewed"]),
                          ("aaaaaaaa", 3, 1, 0.857, 7))
-        self.assertEqual(uvox["folder"], r"ClaudeMigration\project files\Uvox")
+        self.assertEqual(uvox["folder"], r"OrgMigration\project files\Uvox")
         # The owner instruction "Uvox ..." is the deputy's, not a project row.
         self.assertEqual(uvox["todo"], 0)
         self.assertEqual((work["running"], work["kind"], work["preview"]), (True, "验收", "验收 Uvox"))
@@ -398,25 +398,25 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(agents["intel"]["command"], None)  # no session yet: the page says so instead
         self.assertEqual((roles["work"]["command"], roles["quant"]["command"]), (f"{talk} work", None))
 
-    def test_after_the_work_line_split_the_board_shows_both_lines_with_their_own_agents_and_plans(self) -> None:
-        """Owner 10-27 ("组织面板 still shows the old 工作线 agent and plan"): what the board reads (deputies.json executors, the
-        backlog sections and their weights) after control/line_split.py: Arbitros and Beacon Listener side by side."""
+    def test_after_the_work_lane_split_the_board_shows_both_lines_with_their_own_agents_and_plans(self) -> None:
+        """("组织面板 still shows the old 工作线 agent and plan"): what the board reads (deputies.json executors, the
+        backlog sections and their weights) after control/lane_split.py: Arbitros and Beacon Listener side by side."""
         control = str(Path(__file__).resolve().parent.parent / "control")
         sys.path.insert(0, control)
-        import line_split
+        import lane_split
         old = "\n".join([
             "## 你的指令（最优先）", "- [todo] 【Discord·Arbitros 副总理】x 〔msg:9 role:work〕", "",
-            "## 工作线", "权重：36%（旧说明）", "- [todo] FOS：做事", "- [todo] Uvox：搬走的 Uvox 行", "- [review] Kiki：参考系",
+            "## 工作线", "权重：36%（旧说明）", "- [todo] VOS：做事", "- [todo] Uvox：搬走的 Uvox 行", "- [review] Kora：参考系",
             "- [blocked: 等你决定] Beacon Listener：官网", "- [todo] 输入台：修一个字", "- [done 10-20：审查通过] Uvox：留下的完成行", "",
             "## 量化线", "权重：22%", "", "## 组织线", "权重：16%", "- [todo] 组织：新的一行", "",
         ])
         ex = lambda p, sid: {"project": p, "session_id": sid, "runs": 3, "started_at": iso(30), "finished_at": iso(20), "current": None}
         deputies = {"work": {"session_id": "wwwwwwww00", "status": "idle", "current": None, "runs": 9,
-                             "executors": {"fos": ex("fos", "ffffffff11"), "uvox": ex("uvox", "uuuuuuuu22"), "kiki": ex("kiki", "kkkkkkkk33"),
+                             "executors": {"vos": ex("vos", "ffffffff11"), "uvox": ex("uvox", "uuuuuuuu22"), "kora": ex("kora", "kkkkkkkk33"),
                                            "beaconlistener": ex("beaconlistener", "bbbbbbbb44"), "input": ex("input", "iiiiiiii55")}},
                     "coordinator": {"session_id": "cccccccc00", "status": "idle", "current": None, "executors": {}}}
-        new_lines, _ = line_split.convert_backlog(old.split("\n"))
-        new_deputies, _ = line_split.migrate_deputies(deputies, iso(5))
+        new_lines, _ = lane_split.convert_backlog(old.split("\n"))
+        new_deputies, _ = lane_split.migrate_deputies(deputies, iso(5))
         new_deputies["uvox"].update(session_id="llllllll66", fork_from=None, fork_state="forked")  # as after its first run
         path = self.root / "projects" / "backlog.md"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -427,10 +427,10 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual([p["key"] for p in snap["plans"]["roles"]], ["coordinator", "work", "uvox", "quant", "intelligence", "life"])
         self.assertEqual((plans["work"]["section"], plans["work"]["weight_pct"]), ("Arbitros 线", 24.0))
         self.assertEqual((plans["uvox"]["section"], plans["uvox"]["weight_pct"]), ("Beacon Listener 线", 12.0))
-        self.assertEqual([t["text"] for t in plans["work"]["todo"] if not t["owner"]], ["FOS：做事"])
+        self.assertEqual([t["text"] for t in plans["work"]["todo"] if not t["owner"]], ["VOS：做事"])
         self.assertEqual([t["text"] for t in plans["work"]["todo"] if t["owner"]], ["【Discord·Arbitros 副总理】x"])  # the instruction stays with the role key it was sent to
         self.assertEqual([t["text"] for t in plans["uvox"]["todo"] if not t["owner"]], ["Uvox：搬走的 Uvox 行"])
-        self.assertEqual([t["text"] for t in plans["uvox"]["review"]], ["Kiki：参考系"])
+        self.assertEqual([t["text"] for t in plans["uvox"]["review"]], ["Kora：参考系"])
         self.assertEqual([t["text"] for t in plans["uvox"]["blocked"]], ["Beacon Listener：官网"])
         self.assertEqual(plans["uvox"]["done_count"], 0)  # the finished Uvox row stays in the Arbitros section as history
         self.assertEqual(plans["work"]["done_count"], 1)
@@ -438,13 +438,13 @@ class SnapshotTests(unittest.TestCase):
         roles = {r["key"]: r for r in snap["deputies"]["roles"]}
         self.assertEqual((roles["work"]["enabled"], roles["uvox"]["enabled"]), (True, True))
         agents = {r["key"]: r for r in snap["agents"]["roles"]}
-        self.assertEqual(sorted(a["project"] for a in agents["work"]["agents"]), ["fos"])
-        self.assertEqual(sorted(a["project"] for a in agents["uvox"]["agents"]), ["beaconlistener", "kiki", "uvox"])
-        self.assertEqual({a["project"]: a["status"] for a in agents["uvox"]["agents"]}, {"uvox": "todo", "kiki": "review", "beaconlistener": "blocked"})
+        self.assertEqual(sorted(a["project"] for a in agents["work"]["agents"]), ["vos"])
+        self.assertEqual(sorted(a["project"] for a in agents["uvox"]["agents"]), ["beaconlistener", "kora", "uvox"])
+        self.assertEqual({a["project"]: a["status"] for a in agents["uvox"]["agents"]}, {"uvox": "todo", "kora": "review", "beaconlistener": "blocked"})
         self.assertEqual(sorted(a["project"] for a in agents["coordinator"]["agents"]), ["incore", "input"])
         talk = "pwsh -File " + str(Path(r"C:\orghome\orgcore_workspace") / "incore" / "control" / "talk.ps1")
         self.assertEqual(agents["uvox"]["command"], f"{talk} uvox")
-        self.assertEqual({a["project"]: a["command"] for a in agents["uvox"]["agents"]}["kiki"], f"{talk} uvox kiki")
+        self.assertEqual({a["project"]: a["command"] for a in agents["uvox"]["agents"]}["kora"], f"{talk} uvox kora")
         self.assertEqual({a["project"]: a["command"] for a in agents["coordinator"]["agents"]}["input"], f"{talk} coordinator input")
         self.assertNotIn("工作线", [p["section"] for p in snap["plans"]["roles"]])
         from . import server

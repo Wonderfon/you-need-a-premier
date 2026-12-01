@@ -82,7 +82,7 @@ class TickCase(unittest.TestCase):
             p = mock.patch.object(tick, k, v)
             p.start()
             self.addCleanup(p.stop)
-        p = mock.patch.object(tick.dots_review, "step")  # it reads the real Drive; test_dots_review.py covers it
+        p = mock.patch.object(tick.dots_review, "step")  # it reads the real Drive
         p.start()
         self.addCleanup(p.stop)
         p = mock.patch.object(tick.daily_health, "report_line", return_value="机器和备份：正常")
@@ -331,7 +331,7 @@ class Parse(TickCase):
 
     def test_active_windows_sort_by_end_before_sprint_and_file_order(self):
         text = "\n".join([
-            "## Arbitros 线", "冲刺：驾校模拟器", "- [todo] 驾校模拟器：sprint",
+            "## Arbitros 线", "冲刺：项目八", "- [todo] 项目八：sprint",
             "- [todo] Umba：ordinary", "- [todo] Uvox：later〔时段：23:00–02:00〕",
             "- [todo] Umzy：first〔时段：23:00–00:30〕",
             "- [todo] Delta：tie〔时段：23:00–00:30〕", "",
@@ -339,7 +339,7 @@ class Parse(TickCase):
         for now in (datetime(2026, 11, 2, 23, 30), datetime(2026, 11, 3, 0, 15)):
             with self.subTest(now=now):
                 items = [item.split("：")[0] for _, item in tick.parse_backlog(text, now)["Arbitros 线"]["todo"]]
-                self.assertEqual(items, ["Umzy", "Delta", "Uvox", "驾校模拟器", "Umba"])
+                self.assertEqual(items, ["Umzy", "Delta", "Uvox", "项目八", "Umba"])
 
     def test_window_executor_precedes_review_but_respects_busy_units_and_slots(self):
         text = "\n".join([
@@ -372,14 +372,14 @@ class Parse(TickCase):
             self.assertIn("timed", tick.codex_first_todo(sec, "incore")[1])
 
     def test_sprint_project_review_and_todos_go_first(self):
-        text = "\n".join(["## A", "权重：50%", "冲刺：驾校模拟器，版本目标：能开的车", "- [review] Uvox：r1",
-                          "- [review] 驾校模拟器：r2", "- [todo] Uvox：t1", "- [todo] 驾校模拟器：t2", "- [todo] 杂项 t3",
-                          "- [todo] （返工）驾校模拟器：t4", "## B", "冲刺：无", "- [review] Uvox：b1", "- [todo] b2",
+        text = "\n".join(["## A", "权重：50%", "冲刺：项目八，版本目标：能用的版本", "- [review] Uvox：r1",
+                          "- [review] 项目八：r2", "- [todo] Uvox：t1", "- [todo] 项目八：t2", "- [todo] 杂项 t3",
+                          "- [todo] （返工）项目八：t4", "## B", "冲刺：无", "- [review] Uvox：b1", "- [todo] b2",
                           "## C", "冲刺：Uvox", "- [review] Delta：c1", "- [review] Umzy：c2", ""])
         secs = tick.parse_backlog(text)
-        self.assertEqual((secs["A"]["sprint"], secs["A"]["weight"]), ("driving", 50.0))
-        self.assertEqual(secs["A"]["review"][1], "驾校模拟器：r2")
-        self.assertEqual([i for _, i in secs["A"]["todo"]], ["驾校模拟器：t2", "（返工）驾校模拟器：t4", "Uvox：t1", "杂项 t3"])
+        self.assertEqual((secs["A"]["sprint"], secs["A"]["weight"]), ("eight", 50.0))
+        self.assertEqual(secs["A"]["review"][1], "项目八：r2")
+        self.assertEqual([i for _, i in secs["A"]["todo"]], ["项目八：t2", "（返工）项目八：t4", "Uvox：t1", "杂项 t3"])
         self.assertIsNone(secs["B"]["sprint"])  # not a project: plain file order
         self.assertEqual(secs["B"]["review"][1], "Uvox：b1")
         self.assertEqual(secs["C"]["review"][1], "Delta：c1")  # sprint has no review row: file order
@@ -398,12 +398,12 @@ class Parse(TickCase):
         self.assertIsNone(unit(free=False))
 
     def test_starved_project_goes_before_the_sprint_project(self):
-        sec = tick.parse_backlog("\n".join(["## A", "冲刺：驾校模拟器", "- [todo] 驾校模拟器：t1", "- [todo] Umba：u1",
+        sec = tick.parse_backlog("\n".join(["## A", "冲刺：项目八", "- [todo] 项目八：t1", "- [todo] Umba：u1",
                                             "- [todo] 论文：p1", "- [todo] Umba：u2", ""]))["A"]
         run = lambda project, hours: {"kind": "executor", "role": "life", "project": project, "_at": NOW - tick.timedelta(hours=hours)}
         unit = lambda runs, live=(): tick.next_unit(sec, "A", "life", runs, NOW, set(live), True)[1:3]
         # nothing starved: the sprint project first, as before
-        self.assertEqual(unit([run("umba", 47), run("thesis", 47)]), ("driving", "- [todo] 驾校模拟器：t1"))
+        self.assertEqual(unit([run("umba", 47), run("thesis", 47)]), ("eight", "- [todo] 项目八：t1"))
         # past STARVE_H: the longest wait first; never run = infinite
         self.assertEqual(unit([run("umba", 49), run("thesis", 60)])[0], "thesis")
         self.assertEqual(unit([run("umba", 49)])[0], "thesis")
@@ -412,42 +412,42 @@ class Parse(TickCase):
         self.assertEqual(unit([run("umba", 49), run("thesis", 60), run("umba", 1)])[0], "thesis")  # latest run counts
         # a run of another role does not count, and the line's executor cap still holds
         self.assertEqual(unit([{**run("umba", 1), "role": "work"}, run("thesis", 10)])[0], "umba")
-        self.assertIsNone(tick.next_unit(sec, "A", "life", [], NOW, {"life:driving", "life:x"}, True))
+        self.assertIsNone(tick.next_unit(sec, "A", "life", [], NOW, {"life:eight", "life:x"}, True))
 
     def test_starved_review_goes_before_the_sprint_review(self):
-        sec = tick.parse_backlog("\n".join(["## A", "冲刺：驾校模拟器", "- [review] 驾校模拟器：r1", "- [review] 论文：r2",
+        sec = tick.parse_backlog("\n".join(["## A", "冲刺：项目八", "- [review] 项目八：r1", "- [review] 论文：r2",
                                             "- [review] Umba：r3", ""]))["A"]
         run = lambda project, hours: {"kind": "executor", "role": "life", "project": project, "_at": NOW - tick.timedelta(hours=hours)}
         unit = lambda runs, free=True: tick.next_unit(sec, "A", "life", runs, NOW, set(), free)
-        self.assertEqual(unit([run("thesis", 23), run("umba", 23)])[3], "驾校模拟器：r1")
+        self.assertEqual(unit([run("thesis", 23), run("umba", 23)])[3], "项目八：r1")
         self.assertEqual(unit([run("thesis", 25), run("umba", 30)])[3], "Umba：r3")  # longest wait
         self.assertEqual(unit([run("thesis", 25), run("umba", 3)])[3], "论文：r2")
         self.assertEqual(unit([run("thesis", 25)])[3], "Umba：r3")  # never run
         self.assertIsNone(unit([run("thesis", 25)], free=False))  # deputy unit busy: no review, no todo
 
     def test_general_rows_starve_by_their_own_text(self):
-        sec = tick.parse_backlog("\n".join(["## A", "冲刺：驾校模拟器", "- [todo] 驾校模拟器：t1", "- [todo] Fake Foreigner 修 a",
+        sec = tick.parse_backlog("\n".join(["## A", "冲刺：项目八", "- [todo] 项目八：t1", "- [todo] Paper Kite 修 a",
                                             "- [todo] Hometown 餐单 b", ""]))["A"]
         run = lambda item, hours: {"kind": "executor", "role": "life", "project": "general", "item": item,
                                    "_at": NOW - tick.timedelta(hours=hours)}
         unit = lambda runs: tick.next_unit(sec, "A", "life", runs, NOW, set(), True)
         # one general row ran 1h ago: it no longer keeps the other (never run) alive
-        self.assertEqual(unit([run("Fake Foreigner 修 a", 1)])[2:], ("- [todo] Hometown 餐单 b", "Hometown 餐单 b", "general"))
-        self.assertEqual(unit([run("Fake Foreigner 修 a", 1), run("（返工）Hometown 餐单 b〔x〕", 49)])[3], "Hometown 餐单 b")
+        self.assertEqual(unit([run("Paper Kite 修 a", 1)])[2:], ("- [todo] Hometown 餐单 b", "Hometown 餐单 b", "general"))
+        self.assertEqual(unit([run("Paper Kite 修 a", 1), run("（返工）Hometown 餐单 b〔x〕", 49)])[3], "Hometown 餐单 b")
         # both inside STARVE_H: the sprint project stays first, nothing starved
-        self.assertEqual(unit([run("Fake Foreigner 修 a", 1), run("Hometown 餐单 b", 47)])[1::3], ("driving", None))
+        self.assertEqual(unit([run("Paper Kite 修 a", 1), run("Hometown 餐单 b", 47)])[1::3], ("eight", None))
         self.assertEqual(tick.starve_key("（返工）" + "x" * 60), "x" * 50)
         self.assertEqual(tick.starve_key("Umba：a"), "umba")
 
     def test_starved_field_in_spawn_and_review_decisions(self):
-        text = "\n".join(["## 生活线", "冲刺：驾校模拟器", "- [todo] 驾校模拟器：t1", "- [todo] 论文：p1", ""])
+        text = "\n".join(["## 生活线", "冲刺：项目八", "- [todo] 项目八：t1", "- [todo] 论文：p1", ""])
         note = {}
         tick.choose_lane(text, [row("coordinate", "组织线", 1)], NOW, set(), set(), note)
         self.assertEqual(note["starved"], "thesis")  # never run: advanced past the sprint project
         run = {"kind": "executor", "role": "life", "project": "thesis", "_at": NOW - tick.timedelta(hours=1)}
         tick.choose_lane(text, [row("coordinate", "组织线", 1), run], NOW, set(), set(), note)
         self.assertIsNone(note["starved"])
-        sec = tick.parse_backlog("\n".join(["## A", "冲刺：驾校模拟器", "- [review] 驾校模拟器：r1", "- [review] 论文：r2", ""]))["A"]
+        sec = tick.parse_backlog("\n".join(["## A", "冲刺：项目八", "- [review] 项目八：r1", "- [review] 论文：r2", ""]))["A"]
         self.assertEqual(tick.next_unit(sec, "A", "life", [], NOW, set(), True)[3:], ("论文：r2", "thesis"))
         self.assertIsNone(tick.next_unit(sec, "A", "life", [{"kind": "executor", "role": "life", "project": "thesis",
                                                              "_at": NOW}], NOW, set(), True)[4])
@@ -476,18 +476,18 @@ class Parse(TickCase):
     def test_project_of(self):
         for item, want in (("Uvox：改 x", "uvox"), ("Umba 修 y", "umba"), ("输入台：a", "input"), ("语音试验", "input"),
                            ("量化：校准", "quant"), ("组织：改调度", "incore"), ("（返工）Uvox：改 x", "uvox"),
-                           ("（返工） 量化：z", "quant"), ("论文：写", "thesis"), ("Delta：现状盘点", "delta"), ("Umzy：现状盘点", "umzy"), ("项目七：搬入口文档", "jianzhixin"), ("手语：现状盘点", "signlang"), ("Uchu-Deaf 调研", "signlang"), ("每日情报扫描 #3", "intel"), ("驾校模拟器：第一小块", "driving"), ("FactoryAlign：论文提纲 v3", "factoryalign"), ("（返工）FactoryAlign：论文提纲 v3", "factoryalign"), ("杂项", "general"), ("读 Uvox 的代码", "general"),
+                           ("（返工） 量化：z", "quant"), ("论文：写", "thesis"), ("Delta：现状盘点", "delta"), ("Umzy：现状盘点", "umzy"), ("项目七：搬入口文档", "jianzhixin"), ("项目九：现状盘点", "nine"), ("Nine-notes 调研", "nine"), ("每日情报扫描 #3", "intel"), ("项目八：第一小块", "eight"), ("GearShift：论文提纲 v3", "gearshift"), ("（返工）GearShift：论文提纲 v3", "gearshift"), ("杂项", "general"), ("读 Uvox 的代码", "general"),
                            ("组织线", "general")):
             self.assertEqual(tick.project_of(item), want, item)
 
-    def test_kiki_todo_uses_its_executor_without_a_malformed_warning(self):
-        item = "Kiki：检查项目计划"
+    def test_kora_todo_uses_its_executor_without_a_malformed_warning(self):
+        item = "Kora：检查项目计划"
         with mock.patch.object(tick, "note_malformed") as malformed:
             sec = tick.parse_backlog(f"## Arbitros 线\n- [todo] {item}\n")["Arbitros 线"]
         unit = tick.next_unit(sec, "Arbitros 线", "work", [], NOW, set(), True)
-        self.assertEqual((unit[0], unit[1], unit[3]), ("executor", "kiki", item))
-        self.assertEqual(tick.executor_launch("kiki")["cwd"], tick.PROJECTS["kiki"][0])
-        self.assertEqual(tick.executor_launch("kiki")["add_dirs"], tick.EXECUTOR_ADD_DIRS)
+        self.assertEqual((unit[0], unit[1], unit[3]), ("executor", "kora", item))
+        self.assertEqual(tick.executor_launch("kora")["cwd"], tick.PROJECTS["kora"][0])
+        self.assertEqual(tick.executor_launch("kora")["add_dirs"], tick.EXECUTOR_ADD_DIRS)
         malformed.assert_not_called()
 
     def test_status_with_trailing_words_is_malformed_not_dispatched(self):
@@ -515,7 +515,7 @@ class Parse(TickCase):
 
     def test_project_extra_dirs(self):
         self.assertEqual(tick.executor_launch("umba")["add_dirs"], tick.EXECUTOR_ADD_DIRS)
-        self.assertEqual([p.name for p in tick.executor_launch("signlang")["add_dirs"][-2:]], ["Sign-speak demo", "Uchu-Deaf"])
+        self.assertEqual([p.name for p in tick.executor_launch("nine")["add_dirs"][-2:]], ["Nine demo", "Nine-notes"])
 
 
 NOW = datetime(2026, 9, 30, 12, 0, tzinfo=tick.timezone.utc)
@@ -636,7 +636,7 @@ class ChooseLane(TickCase):
 
 
 class SprintFirst(TickCase):
-    """owner\x2011-03: a sprint project's row that has stood as todo/review SPRINT_FIRST_H goes before the score and
+    """A sprint project's row that has stood as todo/review SPRINT_FIRST_H goes before the score and
     CROSS_STARVE_H. History is the temp BACKLOG_HISTORY that TickCase patches in; nothing here touches control/data."""
     COORD = row("coordinate", "组织线", 1)  # keeps the coordinate run from being due
 
@@ -848,7 +848,7 @@ class Supervisor(TickCase):
         self.assertEqual(self.lane_args(), [["coordinator", "incore"]])
 
     def test_spawn_log_names_the_project_the_starve_rule_advanced(self):
-        (self.d / "backlog.md").write_text("## Arbitros 线\n冲刺：驾校模拟器\n- [todo] 驾校模拟器：a\n- [todo] Umba：b\n", encoding="utf-8")
+        (self.d / "backlog.md").write_text("## Arbitros 线\n冲刺：项目八\n- [todo] 项目八：a\n- [todo] Umba：b\n", encoding="utf-8")
         self.step()
         self.assertEqual(self.lane_args(), [["work", "umba"]])
         self.assertEqual((self.logs()[-1]["decision"], self.logs()[-1]["starved"]), ("spawn", "umba"))
@@ -1587,7 +1587,7 @@ class LaunchReserve(TickCase):
 
 
 class CodexPlan(TickCase):
-    """owner\x2011-01 terminal 「改，直接上线」: Codex with nothing to take gets a deputy plan run that writes rows for it, past
+    """: Codex with nothing to take gets a deputy plan run that writes rows for it, past
     the pacing line; Codex lanes no longer count toward Claude's MAX_PARALLEL."""
     step, lanes, add_run = Supervisor.step, Supervisor.lanes, Supervisor.add_run
     ONE = "## Arbitros 线\n权重：40%\n- [todo] Uvox：a〔执行者：Claude〕\n"
@@ -1602,7 +1602,7 @@ class CodexPlan(TickCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def test_no_plan_while_switched_off(self):  # owner\x2011-04: the live value
+    def test_no_plan_while_switched_off(self):  # the live value
         with mock.patch.object(tick, "CODEX_PLAN_ON", False):
             self.step(pct=43, frac=0.5)
         self.assertEqual(self.plans(), [])
@@ -1668,7 +1668,7 @@ TIERS = (("gpt-6-luna", ("max", "xhigh"), 20, True), ("gpt-6.1-sol", ("high",), 
 
 
 class Codex(TickCase):
-    """owner\x2010-04: while Claude usage holds launches back, Codex runs executor todos, one at a time; 10-05: luna (max
+    """While Claude usage holds launches back, Codex runs executor todos, one at a time; 10-05: luna (max
     else xhigh) only on clear small tasks, ≤20 a day; sol (high) on any todo, ≤10 a day."""
     step, lanes, lane_args, add_run = Supervisor.step, Supervisor.lanes, Supervisor.lane_args, Supervisor.add_run
 
@@ -1696,7 +1696,7 @@ class Codex(TickCase):
         self.assertEqual(tick.codex_tier(small, used("gpt-6-luna", 20))[0], "gpt-6.1-sol")  # luna full: sol
         self.assertIsNone(tick.codex_tier(big, used("gpt-6.1-sol", 10)))
         self.assertIsNone(tick.codex_tier(small, used("gpt-6-luna", 20) + used("gpt-6.1-sol", 10)))
-        # owner\x2010-06: 不用 ponytail / 从零 is never small; 只读 alone no longer counts
+        # 不用 ponytail / 从零 is never small; 只读 alone no longer counts
         for item in ("写作模型：从零写，不用 ponytail", "Uvox：从零搭建页面（修补类之外）", "Umba：改两处，两处都只读查证"):
             self.assertEqual(tick.codex_tier(item, [])[0], "gpt-6.1-sol", item)
         self.assertEqual(tick.codex_tier("写作模型：改 x（修补类，按 ponytail 做）", [])[0], "gpt-6-luna")
@@ -1713,7 +1713,7 @@ class Codex(TickCase):
 
     @unittest.skipUnless(sys.platform == "win32", "tick.pid_alive requires Windows tasklist and creationflags")
     def test_codex_keeps_one_slot_open_next_to_claude(self):
-        # owner\x2010-07 terminal: after the FOS video Codex runs in parallel with Claude, one slot while Claude is not held back
+        # Codex runs in parallel with Claude, one slot while Claude is not held back
         (self.d / "backlog.md").write_text("## Arbitros 线\n权重：40%\n- [todo] Uvox：a\n- [todo] Delta：b\n", encoding="utf-8")
         self.step(pct=10, frac=0.5)  # Claude may run
         claude, codex = self.lane_args(), self.codex()
@@ -1747,14 +1747,14 @@ class Codex(TickCase):
         (self.d / "codex.lock").write_text(str(os.getpid()), encoding="utf-8")  # one Codex run is live
         self.st.update(sample=None, tried=-1e9)
         self.step(pct=43, frac=0.5)
-        self.assertEqual(len(self.codex()), 1)  # owner\x2010-07: a second may start
+        self.assertEqual(len(self.codex()), 1)  # a second may start
         self.spawned.clear()
         (self.d / "codex-2.lock").write_text(str(os.getpid()), encoding="utf-8")  # two live
         self.st.update(sample=None, tried=-1e9, aux={}, spawned={})
         self.step(pct=43, frac=0.5)
-        self.assertEqual(len(self.codex()), 1)  # owner\x2010-25: a third may start
+        self.assertEqual(len(self.codex()), 1)  # a third may start
         self.spawned.clear()
-        for lock in ("codex-2.lock", "codex-3.lock"):  # all CODEX_SLOTS (3, owner\x2010-25) live
+        for lock in ("codex-2.lock", "codex-3.lock"):  # all CODEX_SLOTS (3, ) live
             (self.d / lock).write_text(str(os.getpid()), encoding="utf-8")
         self.st.update(sample=None, tried=-1e9, aux={}, spawned={})
         self.step(pct=43, frac=0.5)
@@ -1792,7 +1792,7 @@ class Codex(TickCase):
         only_quant = lambda t: t.replace("- [todo] Uvox：修 x\n", "").replace("- [todo] Delta：d\n", "")
         claude_first = text.replace("量化：y", "量化：SEC 抓取 〔执行者：Claude〕\n- [todo] 量化：z")
         self.assertIsNone(tick.codex_pick(only_quant(text.replace("量化：y", "量化：SEC 抓取 〔执行者：Claude〕")), [], NOW, set()))  # nothing untagged left
-        # owner\x2010-25 (coordinator): a tagged first todo is skipped, Codex takes the project's next untagged one
+        # (coordinator): a tagged first todo is skipped, Codex takes the project's next untagged one
         sec = tick.parse_backlog(only_quant(claude_first))["量化线"]
         self.assertEqual(tick.codex_first_todo(sec, "quant")[1], "量化：z")
         self.assertEqual(tick.codex_pick(only_quant(claude_first), [], NOW, set()), ("quant", "quant"))
@@ -1824,9 +1824,9 @@ class Codex(TickCase):
 
     def test_pick_skips_tagged_lines_and_a_review_row_does_not_hold_the_project(self):
         opus_first = "\n".join(["## Arbitros 线", "- [todo] Uvox：画吉祥物 〔执行者：Opus〕", "- [todo] Uvox：阶段 6a", "- [todo] Delta：d", ""])
-        self.assertEqual(tick.codex_pick(opus_first, [], NOW, set()), ("work", "uvox"))  # owner\x2010-25: the Opus line is skipped, 阶段 6a is taken
+        self.assertEqual(tick.codex_pick(opus_first, [], NOW, set()), ("work", "uvox"))  # the Opus line is skipped, 阶段 6a is taken
         reviewing = "\n".join(["## Arbitros 线", "- [review] Uvox：r", "- [todo] Uvox：t", "- [todo] Delta：d", ""])
-        self.assertEqual(tick.codex_pick(reviewing, [], NOW, set()), ("work", "uvox"))  # owner\x2010-25 (coordinator): a review row no longer holds the project
+        self.assertEqual(tick.codex_pick(reviewing, [], NOW, set()), ("work", "uvox"))  # (coordinator): a review row no longer holds the project
         self.assertEqual(tick.codex_pick(reviewing, [], NOW, {"work:uvox"}), ("work", "delta"))
         opus_only = opus_first.replace("- [todo] Delta：d\n", "").replace("- [todo] Uvox：阶段 6a\n", "")
         self.assertIsNone(tick.codex_pick(opus_only, [], NOW, set()))
@@ -1955,7 +1955,7 @@ class Codex(TickCase):
             self.assertIn(need, tick.CODEX_PREAMBLE)
 
     def test_no_idle_prompts_and_owner_reader_sentence(self):
-        # owner\x2010-15 "以后不要让它停下来": the coordinator must write todos for an idle line; the evening summary reports idle time
+        # owner (source omitted): the coordinator must write todos for an idle line; the evening summary reports idle time
         self.assertIn("「空转」", tick.PROMPTS["coordinate"])
         self.assertIn("超过 2 小时", tick.PROMPTS["coordinate"])
         self.assertIn("必须替它写 todo", tick.PROMPTS["coordinate"])
@@ -1999,7 +1999,7 @@ class Codex(TickCase):
         self.assertEqual(proc.communicate.call_args[0][0], "p".encode("utf-8"))
 
     def test_codex_exec_gpu_drops_the_sandbox(self):
-        """The sandbox blocks the GPU; only a 〔显卡〕 line runs without it (owner\x2011-01)."""
+        """The sandbox blocks the GPU; only a 〔显卡〕 line runs without it."""
         proc = mock.Mock(pid=1, returncode=0)
         proc.communicate.return_value = ("", "")
         for gpu in (False, True):
@@ -2080,17 +2080,17 @@ def stream(result="OK text", is_error=False, worked=True, **extra):
 
 
 class Owner1025Constants(unittest.TestCase):
-    """owner\x2010-25 (records\x2f2026-10-25-owner-terminal-efficiency-codex-dotz.json): more Codex, lower effort. Live values, unpatched."""
+    """More Codex, lower effort. Live values, unpatched."""
 
     def test_codex_more_effort_down_constants(self):
-        # owner\x2011-01 terminal: 20 Codex slots in every mode (records\x2f2026-11-01-owner-terminal-codex-slots-20-now.json)
-        # owner\x2011-04 terminal: 10, and no codex-plan runs (records\x2f2026-11-04-owner-terminal-codex-slots-10-no-plan.json)
+        # 20 Codex slots in every mode (records/<file>.json)
+        # 10, and no codex-plan runs (records/<file>.json)
         self.assertEqual((tick.CODEX_SLOTS, tick.CODEX_PARALLEL_SLOTS, tick.CODEX_BURN_SLOTS, tick.CODEX_LOCKS), (10, 10, 10, 10))
         self.assertFalse(tick.CODEX_PLAN_ON)
         self.assertEqual([(m, cap) for m, _, cap, _ in tick.CODEX_TIERS], [("gpt-6-luna", 40), ("gpt-6.1-sol", 200)])
         self.assertEqual(tick.CODEX_TIERS[1][1], ("xhigh", "high"))
         self.assertEqual(tick.DEPUTY_EFFORTS, {"work": "medium", "uvox": "medium", "life": "xhigh", "intelligence": "high", "coordinator": "high"})
-        self.assertEqual([tick.deputy_effort(r, "review") for r in ("quant", "life", "coordinator")], ["xhigh", "xhigh", "high"])  # quant not lowered; life xhigh (owner\x2011-06)
+        self.assertEqual([tick.deputy_effort(r, "review") for r in ("quant", "life", "coordinator")], ["xhigh", "xhigh", "high"])  # quant not lowered; life xhigh
         self.assertEqual(tick.EXECUTOR_EFFORTS, ["medium"])
         self.assertEqual(tick.COORDINATOR_COMPACT_TOKENS, 300_000)
         self.assertEqual((tick.shadow_review.DAILY_CAP, tick.shadow_review.SPOT_EVERY, tick.shadow_review.SPOT_STREAK), (200, 5, 2))
@@ -2100,7 +2100,7 @@ class Owner1025Constants(unittest.TestCase):
 
 
 class CodexQuota(TickCase):
-    """Owner 11-01: reset reminders use the current weekly window and the earliest card's exact expiry."""
+    """Reset reminders use the current weekly window and the earliest card's exact expiry."""
 
     def setUp(self):
         super().setUp()
@@ -2318,7 +2318,7 @@ class OwnerLane(TickCase):
         self.run_main(85, 0.0, argv=["owner"])  # 85 % is above the 80 % pacing line, below the ceiling
         self.assertEqual([c[0] for c in self.calls], ["owner"])
         self.assertEqual([x["decision"] for x in self.logs()], ["owner_ran"])
-        self.assertEqual(self.efforts, ["medium"])  # owner\x2010-04: the work deputy thinks at medium
+        self.assertEqual(self.efforts, ["medium"])  # the work deputy thinks at medium
         self.assertEqual(self.replies, [True])  # the answer to the owner is a reply: the gateway never holds it
 
     def test_owner_run_in_ledger(self):
@@ -2486,7 +2486,7 @@ class AskLane(TickCase):
         self.go()
         self.assertEqual(len(self.calls), 1)
         kind, prompt, extra, model, effort = self.calls[0]
-        self.assertEqual((kind, model, effort), ("ask", "opus", "high"))  # owner\x2010-25: coordinator at high
+        self.assertEqual((kind, model, effort), ("ask", "opus", "high"))  # coordinator at high
         self.assertIn("你是总理", prompt)
         self.assertIn("2 条问题", prompt)
         self.assertIn("1. （量化线）" + ASK_ROW, prompt)
@@ -2791,7 +2791,7 @@ class ReportLane(TickCase):
                 mock.patch.object(tick, "LIFE_PUSHES_ON", ("lunch", "night")):
             self.assertEqual(tick.push_slots(), {"push:lunch": "12:15", "push:night": "23:00"})
         self.assertEqual(tick.push_slots(), {})  # TickCase turns the pushes off
-        with mock.patch.object(tick, "LIFE_PUSHES_ON", ORIG_LIFE_PUSHES_ON):  # owner\x2010-12: lunch, dinner, night; no 08:30 briefing
+        with mock.patch.object(tick, "LIFE_PUSHES_ON", ORIG_LIFE_PUSHES_ON):  # lunch, dinner, night; no 08:30 briefing
             self.assertEqual(tick.push_slots(), {"push:lunch": "11:30", "push:dinner": "18:00", "push:night": "23:00"})
 
     def test_no_morning_briefing_at_0830(self):
@@ -3176,7 +3176,7 @@ class LaneRuns(Resident):
         self.lane("quant", "## 量化线\n- [review] 量化：q\n")
         kind, prompt, _ = self.calls[0]
         self.assertEqual((kind, self.efforts[0]), ("review", "xhigh"))
-        self.assertNotIn(tick.REVIEW_AS_TRIAL, prompt)  # owner\x2010-04: he is still learning quant
+        self.assertNotIn(tick.REVIEW_AS_TRIAL, prompt)  # he is still learning quant
 
     @unittest.skipUnless(sys.platform == "win32", "tick.pid_alive requires Windows tasklist and creationflags")
     def test_sprint_review_prompt_only_for_the_sprint_project(self):
@@ -3262,7 +3262,7 @@ class LaneRuns(Resident):
         self.lane("quant")
         self.assertEqual(self.calls[0][0], "executor")
         sid = self.calls[0][2][1]
-        self.assertEqual((self.calls[0][2][0], self.efforts[0]), ("--session-id", "medium"))  # owner\x2010-25: executors always medium
+        self.assertEqual((self.calls[0][2][0], self.efforts[0]), ("--session-id", "medium"))  # executors always medium
         self.assertIn("你是量化副总理这条线（量化线）的通用执行者", self.calls[0][1])
         self.assertIn("任务：q todo。", self.calls[0][1])
         self.assertNotIn("lessons", self.calls[0][1])  # no lessons file yet
@@ -3361,7 +3361,7 @@ class LaneRuns(Resident):
     @unittest.skipUnless(sys.platform == "win32", "tick.pid_alive requires Windows tasklist and creationflags")
     def test_review_ran_log_carries_starved_only_when_the_rule_advanced_it(self):
         self.outcomes = [(0, stream("VERDICT: pass", usage=USAGE))]
-        self.lane("work", "## Arbitros 线\n冲刺：驾校模拟器\n- [review] 驾校模拟器：r1\n- [review] Umba：r2\n")
+        self.lane("work", "## Arbitros 线\n冲刺：项目八\n- [review] 项目八：r1\n- [review] Umba：r2\n")
         ran = [x for x in self.logs() if x["decision"] == "ran"][0]
         self.assertEqual((ran["kind"], ran["item"], ran["starved"]), ("review", "Umba：r2", "umba"))
         self.outcomes = [(0, stream("VERDICT: pass", usage=USAGE))]
@@ -3374,7 +3374,7 @@ class LaneRuns(Resident):
         self.outcomes = [(0, stream("VERDICT: pass", usage=big))]
         self.lane("life", "## 生活线\n- [review] l review\n")
         self.assertEqual([(c[0], m, e) for c, m, e in zip(self.calls, self.models, self.efforts)],
-                         [("review", "opus", "xhigh"), ("compact", "opus", None)])  # owner\x2010-25 high; 10-27 back on Opus; 11-06 xhigh
+                         [("review", "opus", "xhigh"), ("compact", "opus", None)])  # high; 10-27 back on Opus; 11-06 xhigh
         self.assertEqual([r["model"] for r in self.ledger()], ["opus", "opus"])
         self.assertEqual([x["model"] for x in self.logs() if x["decision"] == "ran"], ["opus"])
         self.assertEqual(self.compact_at, [tick.COMPACT_TOKENS, None])  # auto-compacts during the run at its limit
@@ -4162,10 +4162,10 @@ class Terminal(Resident):
         import io
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(tick.main(["launch", "work", "signlang"]), 0)
+            self.assertEqual(tick.main(["launch", "work", "nine"]), 0)
         info = json.loads(out.getvalue())
-        self.assertEqual((info["cwd"], info["model"]), (str(tick.PROJECTS["signlang"][0]), tick.MODELS["executor"]))
-        self.assertEqual(info["add_dirs"], [str(d) for d in tick.executor_launch("signlang")["add_dirs"]])
+        self.assertEqual((info["cwd"], info["model"]), (str(tick.PROJECTS["nine"][0]), tick.MODELS["executor"]))
+        self.assertEqual(info["add_dirs"], [str(d) for d in tick.executor_launch("nine")["add_dirs"]])
         self.assertEqual(tick.main(["launch", "work", "nope"]), 2)
 
 
@@ -4259,7 +4259,7 @@ class OwnerWordsInPrompt(Resident):
 
     def test_recent_coordinator_answers_reach_only_their_line_prompt(self):
         now = datetime.now().astimezone()
-        fresh, stale, owner, other = "写作模型：第 3 步问题", "生活：旧问题", "自媒体：方向选择", "FactoryAlign：跨线问题"
+        fresh, stale, owner, other = "写作模型：第 3 步问题", "生活：旧问题", "自媒体：方向选择", "GearShift：跨线问题"
         fresh_done = f"- [done {(now - timedelta(minutes=5)):%m-%d %H:%M}：总理答 按建议继续做] {fresh}"
         stale_done = f"- [done {(now - timedelta(hours=25)):%m-%d %H:%M}：总理答 旧答复] {stale}"
         owner_answer = f"- [blocked: 等你决定] {owner}（总理建议：A，先做可逆草样）"
@@ -4293,8 +4293,8 @@ class OwnerWordsInPrompt(Resident):
         self.assertIn("写作模型", discord)
         self.assertIn("incore/projects/backlog.md:2", life)
         self.assertNotIn("旧答复", life)
-        self.assertNotIn("FactoryAlign", life)
-        self.assertIn("FactoryAlign", work)
+        self.assertNotIn("GearShift", life)
+        self.assertIn("GearShift", work)
         self.assertNotIn("写作模型", work)
 
     def test_timed_coordinator_answers_do_not_need_snapshots(self):

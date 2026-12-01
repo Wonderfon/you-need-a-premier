@@ -1,4 +1,4 @@
-"""Auto-dispatch to dotz (owner\x2010-25 「2 做 dotz 自动派」; design: audits/2026-10-21-dotz-pilot-review.md plan A + state machine).
+"""Auto-dispatch to dotz.
 
 dotz is the owner's OpenAI cloud agent; tasks go through the Drive folder DRIVE (protocol: DRIVE/README.md; dotz looks at
 tasks/ hourly). `step()` runs once per supervisor loop, calls no model, and does two things to backlog.md (always through
@@ -23,11 +23,11 @@ DRIVE = Path(r"G:\My Drive\demo01-dotz")
 DOTS_TAG = "〔执行者：dotz〕"
 DEADLINE_RE = re.compile(r"〔截止：(\d\d)-(\d\d) (\d\d):(\d\d)〕")
 DEFAULT_HOURS = 6
-MAX_LIVE = 20  # rows waiting on dotz at once; it plans and runs its own work in parallel (owner\x2011-06 22:4x terminal); the rest stay [todo]
+MAX_LIVE = 20  # rows waiting on dotz at once; it plans and runs its own work in parallel; the rest stay [todo]
 LINE_RE = re.compile(r"^- \[(.+?)\] (.+)$")
 RUNNING_RE = re.compile(r"^running dotz (T-\d{8}-\d{2}) 截止 (\d\d)-(\d\d) (\d\d):(\d\d)$")
-KIKI = "Kiki"
-# never sent out: owner's originals, credentials (owner\x2010-25 hard block)
+KORA = "Kora"
+# never sent out: owner's originals, credentials
 FORBIDDEN_RE = re.compile(r"records[/\\]|input[/\\]data|review-audio|discord[/\\]data|\.env(?![A-Za-z])|dpapi|02_secrets"
                           r"|(?<![A-Za-z])(?:token|key)s?(?![A-Za-z])", re.I)
 # production, spending, contacting people; a mention right after a negation (不花钱, 不要联系) is the task's own limit, not a request
@@ -76,8 +76,8 @@ def deadline_of(item: str, now: datetime) -> datetime | None:
 
 def refusal(item: str, now: datetime) -> str:
     """Why this row must not go to dotz, or "" if it may."""
-    if _plain(item).removeprefix("（返工）").lstrip().startswith(KIKI):
-        return "Kiki 的任务不外发"
+    if _plain(item).removeprefix("（返工）").lstrip().startswith(KORA):
+        return "Kora 的任务不外发"
     text = _plain(item)
     m = FORBIDDEN_RE.search(text)
     if m:

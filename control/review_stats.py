@@ -1,4 +1,4 @@
-"""Numbers for the coordinator's cross-line review, computed instead of re-derived by the model each time (owner\x2010-05,
+"""Numbers for the coordinator's cross-line review, computed instead of re-derived by the model each time (
 程序化降本 2/4): per-line and per-engine runs, cost and first-pass rate, every Codex run with its verdict, what the
 scheduler decided per line, the fair-share table (as tick.choose_lane scores it), every project with an open row and
 the hours since its last executor run, the last 24 h of `malformed` backlog rows, and blocked / review rows
@@ -113,7 +113,7 @@ def row_key(status: str, item: str) -> str:
 
 def idle_section(runs: list[dict], tick_log: list[dict], usage: list[dict], secs: dict, backlog: str, tk,
                  now: datetime, window_h: float) -> str:
-    """Per line (owner\x2010-15 "不要停"): hours of the window with no run of the line in progress (a run spans
+    """Per line: hours of the window with no run of the line in progress (a run spans
     [end - elapsed_s, end]; any overlap with the hour counts as running), how many of those hours the 5-hour window's usage
     was below the pacing line (the latest usage sample at the hour's end against tk.baseline), the line's open todo / review
     rows and [running] rows now, the idle stretch since its last run when it has none of them, and how often the cross-line
@@ -970,7 +970,7 @@ def daily_item(sec: str, item: str, rows: list[dict], runs: list[dict], root: Pa
 def daily(runs: list[dict], backlog: str, day, section: str | None = None, usage: list[dict] = (),
           since: datetime | None = None, codes: dict | None = None, *, root: Path | None = None, now: datetime | None = None,
           context: dict | None = None, windows_root: str | None = None) -> str:
-    """Facts for one day's report (owner\x2010-05, 程序化降本 3/4), in the machine's local day: reviews that passed, sent back
+    """Facts for one day's report, in the machine's local day: reviews that passed, sent back
     or blocked today, rows now waiting on the owner, the audits files today's executor runs wrote and the day's cost per
     line. `section` limits it to one line (the role's own report); None = all lines (the coordinator's summary). Rows
     waiting on the owner come from backlog.md as it is now, so replaying a past day shows today's waiting rows. `since` (naive local time) replaces the calendar day with "from `since` until now"

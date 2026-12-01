@@ -35,7 +35,7 @@ def test_backup():
         original = records / "original.txt"
         original.write_text("原始指令 / original input", encoding="utf-8")
         # A setup conversation mentioning a token is data, not the credential.
-        (records / "2026-token-saved.json").write_text('{"reply":"已保存"}', encoding="utf-8")
+        (records / "sample-token-saved.json").write_text('{"reply":"已保存"}', encoding="utf-8")
         for relative in (".secrets/bot-token", "input/config.json", "discord/config.json",
                          ".runtime/models/model.bin", "logs/debug.log", ".git/config"):
             path = root / relative
@@ -57,7 +57,7 @@ def test_backup():
             first = snapshot_once(root=root)
             manifest = json.loads(Path(first["manifest_path"]).read_text(encoding="utf-8"))
             paths = {entry["path"] for entry in manifest["files"]}
-            assert paths == {"records/original.txt", "records\x2f2026-token-saved.json",
+            assert paths == {"records/original.txt", "records/sample-token-saved.json",
                              "input/data/input.sqlite3", "input/data/sessions/test-session/original.wav",
                              "input/data/sessions/test-session/chunks/00000000.part"}
             db_entry = next(entry for entry in manifest["files"] if entry["kind"] == "sqlite_snapshot")
@@ -326,7 +326,7 @@ def test_empty_day_creates_no_zip():
 
 
 def test_org_state_zip_bundle_exclusions_and_restore():
-    """Owner 10-06 A: projects/*.md, audits/, config-sync, a memory folder and a git bundle ride the daily ZIP."""
+    """Projects/*.md, audits/, config-sync, a memory folder and a git bundle ride the daily ZIP."""
     import subprocess
     from backup import GIT
     secret = b"DO_NOT_BACK_UP_PLACEHOLDER"
@@ -398,7 +398,7 @@ def test_org_state_zip_bundle_exclusions_and_restore():
 
 
 def test_scope_2_files_project_bundles_and_credentials():
-    """Owner 10-13: meetings, review-audio, ledger json, three Claude files and one bundle per project repo ride the ZIP."""
+    """Meetings, review-audio, ledger json, three Claude files and one bundle per project repo ride the ZIP."""
     import subprocess
     from backup import GIT
     secret = "DO_NOT_BACK_UP_PLACEHOLDER"
@@ -448,7 +448,7 @@ def test_scope_2_files_project_bundles_and_credentials():
         good = repo(base / "projects/good", {"a.py": "print(1)"})
         leaky = repo(base / "projects/leaky", {".env": secret, "b.py": "x"})
         leaky("rm", "-q", ".env"), leaky("commit", "-q", "-m", "removed")  # gone from the tree, still in history
-        repo(base / "ClaudeMigration/project files/Big One", {"c.py": "x" * 100})
+        repo(base / "OrgMigration/project files/Big One", {"c.py": "x" * 100})
         (base / "projects/not-a-repo").mkdir()
         (base / "projects/not-a-repo/f.txt").write_text("x")
 
@@ -468,7 +468,7 @@ def test_scope_2_files_project_bundles_and_credentials():
         assert report["blocked"] == {"projects__leaky": [".env"]}, report
         assert "git/projects/projects__leaky.bundle" not in paths and "git/projects/projects__not-a-repo.bundle" not in paths
         bundled = {p for p in paths if p.startswith("git/projects/")}
-        assert bundled == {"git/projects/projects__good.bundle", "git/projects/ClaudeMigration__project files__Big One.bundle"}, (bundled, report)
+        assert bundled == {"git/projects/projects__good.bundle", "git/projects/OrgMigration__project files__Big One.bundle"}, (bundled, report)
         assert report["bundled"] == 2 and not report["too_large"] and not report["failed"], report
         with zipfile.ZipFile(first["package_path"]) as archive:
             for member in archive.namelist():
@@ -517,7 +517,7 @@ def shutil_copy(source, destination):
 
 
 def test_scope_3_skills_wsl_files_and_restore_kit():
-    """Owner 10-13: the skills folder and three WSL files ride the ZIP; every ZIP carries restore/README.md and restore/backup.py."""
+    """The skills folder and three WSL files ride the ZIP; every ZIP carries restore/README.md and restore/backup.py."""
     import subprocess
     secret = "DO_NOT_BACK_UP_PLACEHOLDER"
     with tempfile.TemporaryDirectory(prefix="incore-scope3-") as temp:
@@ -965,11 +965,11 @@ def test_premier_gaps_g1_g2_g4_g8_ride_the_zip_and_restore_byte_identical():
     print("Premier gap checks passed: G1/G2/G4/G8 sources in the ZIP, restore sha256-identical, private-https.json and credential names left out.")
 
 def test_premier_allow_pairs_reach_the_bundle_and_other_key_names_still_stop_it():
-    """Premier 2b: the reviewed tokenizer/source names of factoryalign and the writing repo are bundled; another key-named
+    """Premier 2b: the reviewed tokenizer/source names of gearshift and the writing repo are bundled; another key-named
     file in the same repo, `api key.txt`, and blind_key.json / key.json are still refused; nothing open-ended was allowed."""
     import subprocess
     from backup import GIT, CREDENTIAL_ALLOW
-    answer_keys = {"ClaudeMigration/project files/style_rewriter:" + k for k in (
+    answer_keys = {"OrgMigration/project files/style_rewriter:" + k for k in (
         "experiments/blind_read_kit/blind_key.json", "experiments/blind_read_kit/two_routes/blind_key.json",
         "experiments/four_step/restyle_v3_blind/copy_acceptance/key.json", "experiments/four_step/restyle_v3_blind/demo/key.json",
         "experiments/four_step/restyle_v3_blind/ready/key.json")}
@@ -1000,8 +1000,8 @@ def test_premier_allow_pairs_reach_the_bundle_and_other_key_names_still_stop_it(
         fa = {"bench/token_columns.py": "x = 1\n", "decision_data/tokenizer_check.py": "y = 2\n",
               "decision_data/frozen/tokenizer-check.json": "{}"}
         ps = {"experiments/expand_v3_retrain_prep/tokenizer_v2.json": "{}", "scripts/token_harness_report.py": "z = 3\n"}
-        repo(base / "projects/factoryalign", fa)
-        repo(base / "ClaudeMigration/project files/style_rewriter", ps)
+        repo(base / "projects/gearshift", fa)
+        repo(base / "OrgMigration/project files/style_rewriter", ps)
 
         def run(day):
             receipt = snapshot_once(drive, root=root, archive_time=at(day, 20), external={}, external_files={})
@@ -1010,13 +1010,13 @@ def test_premier_allow_pairs_reach_the_bundle_and_other_key_names_still_stop_it(
 
         report, paths = run(24)
         assert report["blocked"] == {}, report
-        assert {"git/projects/projects__factoryalign.bundle",
-                "git/projects/ClaudeMigration__project files__style_rewriter.bundle"} <= paths, paths
-        repo(base / "projects/factoryalign", {"decision_data/api_key_2.txt": "placeholder"})  # same repo, another key name
-        repo(base / "ClaudeMigration/project files/style_rewriter", {"experiments/other_kit/blind_key.json": "{}"})
+        assert {"git/projects/projects__gearshift.bundle",
+                "git/projects/OrgMigration__project files__style_rewriter.bundle"} <= paths, paths
+        repo(base / "projects/gearshift", {"decision_data/api_key_2.txt": "placeholder"})  # same repo, another key name
+        repo(base / "OrgMigration/project files/style_rewriter", {"experiments/other_kit/blind_key.json": "{}"})
         report, paths = run(25)
-        assert report["blocked"] == {"projects__factoryalign": ["decision_data/api_key_2.txt"],
-                                     "ClaudeMigration__project files__style_rewriter":
+        assert report["blocked"] == {"projects__gearshift": ["decision_data/api_key_2.txt"],
+                                     "OrgMigration__project files__style_rewriter":
                                      ["experiments/other_kit/blind_key.json"]}, report
     print("Premier allow checks passed: reviewed names bundled, other key-named files in the same repos still blocked.")
 

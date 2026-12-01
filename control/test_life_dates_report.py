@@ -11,7 +11,7 @@ import tick
 TABLES = """## 表 1：到期
 | 项目 | 日期 | 下次核对 | 提前 30 天 | 提前 7 天 |
 | --- | --- | --- | --- | --- |
-| OPT | 2026-11-09 | | 2026-10-10 | 2026-11-02 |
+| 护照 | 2026-11-09 | | 2026-10-10 | 2026-11-02 |
 
 ## 表 2：倒排
 | 步骤 | 日期窗口 | 下次核对 |
@@ -39,7 +39,7 @@ class LifeDatesReportTests(unittest.TestCase):
     def test_today_seven_day_reminder_is_in_prompt(self):
         prompt, keys = life_dates.prompt_block(self.dates, self.record, TODAY)
 
-        self.assertIn("OPT 2026-11-09 到期／截止，只剩 7 天了。", prompt)
+        self.assertIn("护照 2026-11-09 到期／截止，只剩 7 天了。", prompt)
         self.assertIn("照 dates.md 第 2 条的两句模板写进日报。", prompt)
         self.assertEqual(len([line for line in prompt.splitlines() if line.startswith("- ")]), 1)
         self.assertEqual(len(keys), 2)  # today’s seven-day reminder and the missed 30-day reminder

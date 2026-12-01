@@ -151,15 +151,15 @@ class SecretaryTests(unittest.TestCase):
 
     def test_split_lanes_statistics_and_preferred_quotes_from_one_snapshot(self):
         self.backlog.write_text("\n".join([
-            "## Arbitros 线", "冲刺：FactoryAlign，版本目标：（owner\x2010-20）交付可反馈版本",
-            "- [done 10-26] FactoryAlign：前天完成（更早验收）",
-            "- [done 10-27] FactoryAlign：昨天完成（验收细节）",
-            "- [done 10-28] FactoryAlign：今天完成（验收细节）",
-            "- [done-ref] FactoryAlign：这是引用，不是新完成",
-            "- [done 02:00] FactoryAlign：日期未记（不能猜是今天）",
-            "- [todo] FactoryAlign：下一项", "- [running codex 05:00] FactoryAlign：正在跑（参数）",
-            "- [review] FactoryAlign：待审", "- [blocked: 等你决定] FactoryAlign：旧问题（任务内 10-01 不是挂起时间）",
-            "- [blocked: 等你决定] FactoryAlign：新问题", "- [blocked: 等检索] FactoryAlign：依赖检索",
+            "## Arbitros 线", "冲刺：GearShift，版本目标：交付可反馈版本",
+            "- [done 10-26] GearShift：前天完成（更早验收）",
+            "- [done 10-27] GearShift：昨天完成（验收细节）",
+            "- [done 10-28] GearShift：今天完成（验收细节）",
+            "- [done-ref] GearShift：这是引用，不是新完成",
+            "- [done 02:00] GearShift：日期未记（不能猜是今天）",
+            "- [todo] GearShift：下一项", "- [running codex 05:00] GearShift：正在跑（参数）",
+            "- [review] GearShift：待审", "- [blocked: 等你决定] GearShift：旧问题（任务内 10-01 不是挂起时间）",
+            "- [blocked: 等你决定] GearShift：新问题", "- [blocked: 等检索] GearShift：依赖检索",
             "## Beacon Listener 线", "- [running 05:01] Uvox：本地验证（不部署）",
             "## 生活线", "- [todo] 写作模型：等待后续", "## 其他", "- [todo] 不属于任何线"
         ]), encoding="utf-8")
@@ -182,7 +182,7 @@ class SecretaryTests(unittest.TestCase):
         for row in selected:
             self.assertIn(row["text"], source_lines[row["line"] - 1])
             self.assertLessEqual(len(row["text"]), 120)
-            self.assertNotIn("FactoryAlign：", row["text"])
+            self.assertNotIn("GearShift：", row["text"])
         obj = {"conclusions": [pos["enum"][0] for pos in s.response_schema(packet)["properties"]["conclusions"]["items"]],
                "next_step": s.NEXT_STEPS[0], "missing_evidence": []}
         self.assertEqual(obj["conclusions"][0]["quote"], "参数）")

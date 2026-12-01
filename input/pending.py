@@ -22,7 +22,7 @@ STALE_DAYS = 7
 RESULT_DAYS = 5
 RESULT_LIMIT = 150
 FULL_LIMIT = 1500
-SECTIONS = tuple(ic.get("lines")[r] for r in ("coordinator", "work", "uvox", "quant", "intelligence", "life") if r in ic.get("lines"))  # the instance's lines (instance.json `lines`); the old 工作线 split in two (owner\x2010-26)
+SECTIONS = tuple(ic.get("lines")[r] for r in ("coordinator", "work", "uvox", "quant", "intelligence", "life") if r in ic.get("lines"))  # the instance's lines (instance.json `lines`); the old 工作线 split in two
 LEGACY_SECTION = "工作线"  # replies saved before the split carry it; new_replies routes them by where their row is now
 LEGACY_TARGET = ic.get("lines").get("work", SECTIONS[0])  # a legacy reply whose row is no longer in backlog.md goes to the old work deputy, who kept the role key `work`
 VERDICTS = ("用", "没用", "返工")
@@ -184,7 +184,7 @@ def _summary(body: str) -> str:
 
 def _seen(root: Path) -> dict[str, str]:
     """review_stats' first sighting of each open row (control/data/review-stats-seen.json, refreshed each coordinator
-    review): backlog.md keeps no times, and the page sorts by it when he picks newest/oldest first (owner\x2010-21)."""
+    review): backlog.md keeps no times, and the page sorts by it when he picks newest/oldest first."""
     try:
         data = json.loads((Path(root) / "control" / "data" / "review-stats-seen.json").read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}

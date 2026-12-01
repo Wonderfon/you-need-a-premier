@@ -1,5 +1,4 @@
-"""dotz first review (owner\x2011-05 terminal 「更充分地利用 Dotz……缓解额度的瓶颈和审核堆积的压力」, 「可以把一大堆任务一次性的派给他」,
-「量化线也可以送它做」; pilot: audits/2026-11-05-dotz-review-pilot*.md, packet recipe: wt/dotz-review-pilot/build.py + rezip_noexe.py).
+"""Dotz first review (pilot: audits/2026-11-05-dotz-review-pilot*.md, packet recipe: wt/dotz-review-pilot/build.py + rezip_noexe.py).
 
 `step(tk)` runs once per supervisor loop and calls no model:
   1. picks [review] rows of every line (the quant line too) that suit an outside first look: a successful executor run, a review
@@ -45,7 +44,7 @@ ZIP_MAX = 40 * 1024 * 1024
 OPINION_MAX = 6000
 STATE_NAME = "dotz-review-state.json"
 BLOCKED_EXT = {".exe", ".dll", ".bat", ".cmd", ".ps1", ".msi", ".com", ".scr", ".vbs", ".so", ".dylib", ".jar"}
-# quant rows about brokers, accounts or credentials stay home (owner\x2011-05: quant may go, but no order, account or credential)
+# quant rows about brokers, accounts or credentials stay home
 QUANT_BLOCK_RE = re.compile(r"下单|挂单|券商|账户|账号|开户|凭据|密码|登录|broker|account|credential|password|login|api[ _-]?key|order", re.I)
 TEST_PATH_RE = re.compile(r"(^|/)(tests?|__tests__)/|(^|/)test_[^/]*\.py$|_test\.py$|\.test\.[jt]sx?$")
 SECRET_RE = re.compile(r"sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
@@ -142,7 +141,7 @@ def candidates(tk, secs: dict, runs: list[dict], state: dict, now: datetime | No
             ex, key = latest.get((role, item)), key_of(role, item)
             plain = item.removeprefix("（返工）").lstrip()
             asked = state["skipped"].get(key)
-            if (key in state["rows"] or (asked and now and now - datetime.fromisoformat(asked) < timedelta(hours=SKIP_H)) or not ex or not ex.get("ok") or plain.startswith(dots_watch.KIKI)
+            if (key in state["rows"] or (asked and now and now - datetime.fromisoformat(asked) < timedelta(hours=SKIP_H)) or not ex or not ex.get("ok") or plain.startswith(dots_watch.KORA)
                     or dots_watch.FORBIDDEN_RE.search(item) or tk.OPUS_TAG in item
                     or ((role == "quant" or ex.get("project") == "quant") and QUANT_BLOCK_RE.search(item))):
                 continue
@@ -264,7 +263,7 @@ def rules_text(tk) -> str:
             "- Check claims against files, not against the executor's own summary. The executor ran on a different machine; say what you could "
             "and could not reproduce.\n- Red lines that make a row blocked or rework regardless: spending money, contacting people outside, touching "
             "credentials or the owner's raw data, deploying or restarting running services, changing a default branch directly.\n\n"
-            "## Review purpose (owner\x2010-04)\n" + grab("- 审查的目的").removeprefix("- ") + "\n\n"
+            "## Review purpose\n" + grab("- 审查的目的").removeprefix("- ") + "\n\n"
             "## tick.REVIEW_AS_TRIAL\n" + tk.REVIEW_AS_TRIAL + "\n\n"
             "## What to hand back\nEach folder: verdict.md = three sentences of reasons; the evidence you checked (file and line); the commands you "
             "ran with output summary; last line alone `VERDICT: pass`, `VERDICT: rework` or `VERDICT: blocked`. rework = blocks use, departs from the "
